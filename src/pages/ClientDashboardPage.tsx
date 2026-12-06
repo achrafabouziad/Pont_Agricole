@@ -15,6 +15,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import { InvoiceModal } from '../components/InvoiceModal';
+import { RevealSection } from '../hooks/useScrollReveal';
 
 interface ClientDashboardPageProps {
   onNavigate: (page: string) => void;
@@ -117,7 +118,7 @@ export const ClientDashboardPage: React.FC<ClientDashboardPageProps> = ({ onNavi
     <div className="client-dashboard-wrapper">
       <div className="container">
         {/* Account Header Card */}
-        <div className="card client-account-header">
+        <RevealSection as="div" className="card client-account-header" variant="scale" duration={560}>
           <div className="client-account-top-bar">
             <div className="client-account-identity">
               <div className="client-avatar-badge" aria-hidden="true">
@@ -184,7 +185,7 @@ export const ClientDashboardPage: React.FC<ClientDashboardPageProps> = ({ onNavi
               <span>Voir Panier</span>
             </button>
           </div>
-        </div>
+        </RevealSection>
 
         {/* Reorder feedback notice */}
         {reorderNotice && (

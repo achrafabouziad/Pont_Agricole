@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Search, ArrowRight, Sparkles, Layers } from 'lucide-react';
+import { ArrowLeft, Search, ArrowRight, Sparkles } from 'lucide-react';
 import { store } from '../services/store';
 import { Category, Product } from '../types';
+import { RevealSection, RevealChild } from '../hooks/useScrollReveal';
 
 interface CategoriesPageProps {
   onSelectCategory: (categoryId: string) => void;
@@ -95,44 +96,48 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
         )}
 
         {/* Categories Grid */}
-        <div className="categories-modern-grid">
+        <RevealSection as="div" className="categories-modern-grid" variant="up" stagger={55}>
           {filteredCategories.map((cat) => {
             const count = products.filter((p) => p.categoryId === cat.id).length;
             return (
-              <div
-                key={cat.id}
-                onClick={() => handleCategoryClick(cat.id)}
-                className="category-modern-card"
-                role="button"
-                tabIndex={0}
-              >
-                <div className="category-modern-img-wrap">
-                  <img
-                    src={cat.imageUrl}
-                    alt={cat.name}
-                    className="category-modern-img"
-                    loading="lazy"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src =
-                        'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=600&q=80';
-                    }}
-                  />
-                  <span className="category-modern-count-badge">
-                    {count} produit{count > 1 ? 's' : ''}
-                  </span>
-                </div>
+              <RevealChild key={cat.id}>
+                <div
+                  onClick={() => handleCategoryClick(cat.id)}
+                  className="category-modern-card"
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') handleCategoryClick(cat.id);
+                  }}
+                >
+                  <div className="category-modern-img-wrap">
+                    <img
+                      src={cat.imageUrl}
+                      alt={cat.name}
+                      className="category-modern-img"
+                      loading="lazy"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src =
+                          'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=600&q=80';
+                      }}
+                    />
+                    <span className="category-modern-count-badge">
+                      {count} produit{count > 1 ? 's' : ''}
+                    </span>
+                  </div>
 
-                <div className="category-modern-body">
-                  <h3 className="category-modern-name">{cat.name}</h3>
-                  <div className="category-modern-footer">
-                    <span>Voir les arrivages</span>
-                    <ArrowRight size={13} />
+                  <div className="category-modern-body">
+                    <h3 className="category-modern-name">{cat.name}</h3>
+                    <div className="category-modern-footer">
+                      <span>Voir les arrivages</span>
+                      <ArrowRight size={13} />
+                    </div>
                   </div>
                 </div>
-              </div>
+              </RevealChild>
             );
           })}
-        </div>
+        </RevealSection>
 
         {filteredCategories.length === 0 && (
           <div className="categories-empty">

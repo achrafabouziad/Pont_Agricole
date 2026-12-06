@@ -19,6 +19,7 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '580px', textAlign: 'center' }}>
         <div
+          className="order-success-check-wrap"
           style={{
             width: '68px',
             height: '68px',

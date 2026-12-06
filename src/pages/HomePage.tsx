@@ -3,6 +3,7 @@ import { Hero } from '../components/Hero';
 import { ProductCard } from '../components/ProductCard';
 import { store } from '../services/store';
 import { Category, Product, CartItem } from '../types';
+import { RevealSection, RevealChild } from '../hooks/useScrollReveal';
 import {
   ArrowRight,
   Store,
@@ -17,6 +18,9 @@ interface HomePageProps {
   onOpenCart: () => void;
 }
 
+const FALLBACK_IMG =
+  'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80';
+
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory, onOpenCart }) => {
   const [popularProducts, setPopularProducts] = useState<Product[]>(() => store.getProductsSync().slice(0, 8));
   const [categories, setCategories] = useState<Category[]>([]);
@@ -24,7 +28,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
 
   useEffect(() => {
     store.getProducts().then((prods) => {
-      // Pick popular / badge products
       setPopularProducts(prods.slice(0, 8));
     });
     store.getCategories().then((cats) => {
@@ -55,88 +58,110 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
         onCreateAccount={() => onNavigate('auth')}
       />
 
-      {/* 2. Catégories — rail horizontal (mobile) / grille 4 (desktop) */}
+      {/* 2. Catégories — carousel photo snap (mobile) / grille 4 architecturale (desktop) */}
       {categories.length > 0 && (
-        <section className="home-categories-section" aria-label="Nos catégories">
+        <RevealSection className="home-categories-section" aria-label="Nos catégories" variant="up" stagger={55}>
           <div className="container">
             <div className="home-section-header">
-              <h2 className="home-section-title">Nos Rayons du Jour</h2>
-              <p className="home-section-subtitle">
-                Le meilleur du carreau, rayon par rayon — sélectionné chaque nuit.
-              </p>
+              <div>
+                <span className="home-section-kicker">Mercuriale Fraîche</span>
+                <h2 className="home-section-title">Nos Rayons du Jour</h2>
+                <p className="home-section-subtitle">
+                  Le meilleur du carreau, rayon par rayon — sélectionné chaque nuit.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('categories')}
+                className="btn btn-outline btn-sm home-see-all-btn"
+              >
+                <span>Tous les rayons</span>
+                <ArrowRight size={15} />
+              </button>
             </div>
 
             {/* Desktop grid */}
             <div className="desktop-categories-wrapper">
               <div className="desktop-categories-grid">
                 {categories.map((cat) => (
-                  <div
-                    key={cat.id}
-                    className="category-card-home"
-                    onClick={() => onSelectCategory?.(cat.id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') onSelectCategory?.(cat.id);
-                    }}
-                  >
-                    <img
-                      className="cat-card-img"
-                      src={cat.imageUrl}
-                      alt={cat.name}
-                      loading="lazy"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src =
-                          'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80';
+                  <RevealChild key={cat.id}>
+                    <div
+                      className="category-card-home"
+                      onClick={() => {
+                        onSelectCategory?.(cat.id);
+                        onNavigate('catalog');
                       }}
-                    />
-                    <div className="cat-card-body">
-                      <h3 className="cat-card-name">{cat.name}</h3>
-                      <span className="cat-card-link">
-                        Voir les arrivages
-                        <ArrowRight size={14} />
-                      </span>
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          onSelectCategory?.(cat.id);
+                          onNavigate('catalog');
+                        }
+                      }}
+                    >
+                      <img
+                        className="cat-card-img"
+                        src={cat.imageUrl}
+                        alt={cat.name}
+                        loading="lazy"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = FALLBACK_IMG;
+                        }}
+                      />
+                      <div className="cat-card-body">
+                        <h3 className="cat-card-name">{cat.name}</h3>
+                        <span className="cat-card-link">
+                          Voir les arrivages
+                          <ArrowRight size={14} />
+                        </span>
+                      </div>
                     </div>
-                  </div>
+                  </RevealChild>
                 ))}
               </div>
             </div>
 
-            {/* Mobile horizontal rail */}
+            {/* Mobile visual horizontal snap rail */}
             <div className="mobile-categories-rail">
               {categories.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
-                  className="mobile-cat-chip"
-                  onClick={() => onSelectCategory?.(cat.id)}
+                  className="mobile-cat-photo-card"
+                  onClick={() => {
+                    onSelectCategory?.(cat.id);
+                    onNavigate('catalog');
+                  }}
                 >
                   <img
-                    className="mobile-cat-thumb"
+                    className="mobile-cat-photo-img"
                     src={cat.imageUrl}
-                    alt=""
+                    alt={cat.name}
                     loading="lazy"
                     onError={(e) => {
-                      (e.target as HTMLImageElement).src =
-                        'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80';
+                      (e.target as HTMLImageElement).src = FALLBACK_IMG;
                     }}
                   />
-                  <span className="mobile-cat-name">{cat.name}</span>
-                  <span className="mobile-cat-arrow">
-                    <ArrowRight size={14} />
-                  </span>
+                  <div className="mobile-cat-photo-overlay">
+                    <span className="mobile-cat-photo-name">{cat.name}</span>
+                    <span className="mobile-cat-photo-arrow">
+                      <ArrowRight size={12} strokeWidth={2.5} />
+                    </span>
+                  </div>
                 </button>
               ))}
             </div>
           </div>
-        </section>
+        </RevealSection>
       )}
 
       {/* 3. Produits Populaires */}
-      <section className="home-popular-section">
+      <RevealSection className="home-popular-section" variant="up" stagger={45}>
         <div className="container">
           <div className="home-popular-header">
             <div>
+              <span className="home-section-kicker">Sélection CHR</span>
               <h2 className="home-popular-title">Produits Populaires</h2>
               <p className="home-popular-sub">
                 Les références les plus commandées par nos clients CHR cette semaine.
@@ -153,18 +178,19 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
 
           <div className="modern-products-grid">
             {popularProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onAddToCart={handleAddToCart}
-              />
+              <RevealChild key={product.id}>
+                <ProductCard
+                  product={product}
+                  onAddToCart={handleAddToCart}
+                />
+              </RevealChild>
             ))}
           </div>
         </div>
-      </section>
+      </RevealSection>
 
       {/* 4. Bande CTA finale */}
-      <section className="home-cta-band">
+      <RevealSection className="home-cta-band" variant="scale" duration={600}>
         <div className="container">
           <div className="home-cta-card">
             <span className="home-cta-kicker">
@@ -173,7 +199,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
             </span>
             <h2 className="home-cta-title">Prêt à approvisionner vos cuisines ?</h2>
             <p className="home-cta-sub">
-              Rejoignez les cafés, restaurants et hôtels qui s'approvisionnent en primeurs frais
+              Rejoignez les cafés, restaurants et hôtels qui s&apos;approvisionnent en primeurs frais
               au meilleur prix de gros — sans intermédiaire, sans mauvaise surprise.
             </p>
             <div className="home-cta-actions">
@@ -197,7 +223,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
             </div>
           </div>
         </div>
-      </section>
+      </RevealSection>
 
       {/* Floating Bottom Cart Bar for Seamless Multi-Product Grouped Ordering */}
       {cart.length > 0 && (

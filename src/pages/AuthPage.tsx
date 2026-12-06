@@ -827,27 +827,27 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
 
         {/* RIGHT COLUMN: EDITORIAL VISUAL PANEL (MATCHING REFERENCE IMAGE) */}
         <div className="auth-split-visual-col">
-          {/* Top Spaced Brand Tag (Matching "L I N K E D . S P A C E S") */}
+          {/* Top Spaced Brand Tag */}
           <div style={{ letterSpacing: '0.28em', fontSize: '0.75rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-            P O N T . A G R I C O L E
+            T H A M A R A
           </div>
 
-          {/* Catchphrase (Matching "Access your city's best shared spaces") */}
+          {/* Catchphrase */}
           <div style={{ position: 'relative', zIndex: 2, margin: '2rem 0' }}>
             <h2
               style={{
                 fontFamily: 'Outfit, sans-serif',
-                fontSize: '2.4rem',
-                fontWeight: 600,
-                lineHeight: 1.18,
-                color: '#0f172a',
+                fontSize: '2.35rem',
+                fontWeight: 700,
+                lineHeight: 1.15,
+                color: '#041B0E',
                 letterSpacing: '-0.03em',
-                maxWidth: '340px',
+                maxWidth: '350px',
                 margin: 0,
               }}
             >
-              Access your kitchen's best{' '}
-              <span style={{ color: '#16a34a', fontWeight: 700 }}>fresh produce</span>
+              L&apos;excellence primeur pour{' '}
+              <span style={{ color: '#166534', fontWeight: 800 }}>vos cuisines</span>
             </h2>
             <p style={{ marginTop: '0.85rem', fontSize: '0.88rem', color: '#64748b', lineHeight: 1.5, maxWidth: '300px' }}>
               Sélection maraîchère premium en direct des terroirs marocains pour chefs et gestionnaires CHR.
