@@ -16,6 +16,7 @@ import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { store } from './services/store';
 import { Order, UserProfile } from './types';
 import { Lock, ShieldCheck } from 'lucide-react';
+import { BackToTop } from './components/BackToTop';
 
 const TAB_ORDER: Record<string, number> = {
   home: 0,
@@ -373,6 +374,9 @@ export function App() {
         onOpenCart={() => setIsCartOpen((prev) => !prev)}
         isCartOpen={isCartOpen}
       />
+
+      {/* Back to Top */}
+      <BackToTop threshold={400} />
     </div>
   );
 }

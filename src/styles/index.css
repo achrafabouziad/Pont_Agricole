@@ -4674,6 +4674,67 @@ table.data-table td {
 }
 
 /* ========================================================================
+   BOUTON RETOUR EN HAUT
+   ======================================================================== */
+.back-to-top {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  z-index: 1100;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  padding: 0 0.75rem;
+  background-color: var(--primary-950);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.2s ease;
+  pointer-events: none;
+}
+
+.back-to-top.visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .back-to-top:hover:not(.visible) {
+    background-color: var(--primary-800);
+  }
+}
+
+.back-to-top svg {
+  flex-shrink: 0;
+}
+
+.back-to-top-label {
+  display: none;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+@media (min-width: 640px) {
+  .back-to-top {
+    width: auto;
+    padding: 0 1rem;
+  }
+  .back-to-top-label {
+    display: block;
+  }
+}
+
+/* ========================================================================
    NEWSLETTER B2B (Pied de page)
    ======================================================================== */
 .footer-newsletter {
