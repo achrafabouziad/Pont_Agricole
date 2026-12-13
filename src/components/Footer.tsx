@@ -194,6 +194,29 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
         </div>
 
+        {/* Newsletter B2B */}
+        <div className="footer-newsletter">
+          <div className="footer-newsletter-card">
+            <div className="footer-newsletter-content">
+              <h3 className="footer-newsletter-title">Recevez la Mercuriale du Jour</h3>
+              <p className="footer-newsletter-desc">
+                Prix de gros, arrivages du carreau et offres CHR directement dans votre boîte de réception.
+              </p>
+            </div>
+            <form className="footer-newsletter-form" onSubmit={(e) => e.preventDefault()}>
+              <input
+                type="email"
+                className="footer-newsletter-input"
+                placeholder="votre@email.com"
+                required
+              />
+              <button type="submit" className="btn btn-primary btn-sm footer-newsletter-btn">
+                S&apos;abonner
+              </button>
+            </form>
+          </div>
+        </div>
+
         {/* Bottom Legal & Administration Bar */}
         <div className="footer-bottom">
           <div className="footer-copy">

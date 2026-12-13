@@ -10,6 +10,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { ProductCard } from '../components/ProductCard';
+import { Skeleton } from '../components/Skeleton';
 import { store } from '../services/store';
 import { Category, Product, CartItem } from '../types';
 
@@ -27,7 +28,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
   onNavigate,
 }) => {
   const [categories, setCategories] = useState<Category[]>([]);
-  const [products, setProducts] = useState<Product[]>(() => store.getProductsSync());
+  const [products, setProducts] = useState<Product[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategoryId || 'all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [onlyAvailable, setOnlyAvailable] = useState<boolean>(false);
@@ -36,10 +37,13 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
   const [showSearchBox, setShowSearchBox] = useState<boolean>(false);
   const [favorites, setFavorites] = useState<string[]>(store.getFavorites());
   const [cart, setCart] = useState<CartItem[]>(store.getCart());
+  const [initialLoading, setInitialLoading] = useState<boolean>(true);
 
   useEffect(() => {
     store.getCategories().then(setCategories);
-    store.getProducts().then(setProducts);
+    store.getProducts()
+      .then(setProducts)
+      .finally(() => setInitialLoading(false));
 
     const unsub = store.subscribe(() => {
       store.getProducts().then(setProducts);
@@ -317,7 +321,24 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
         </div>
 
         {/* Products Grid */}
-        {filteredProducts.length === 0 ? (
+        {initialLoading ? (
+          <div className="catalog-skeleton-wrap">
+            <div className="catalog-count-indicator" style={{ visibility: 'hidden', height: '1.1rem' }}>
+              Chargement du catalogue…
+            </div>
+            <div className="modern-products-grid">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+                <Skeleton
+                  key={i}
+                  className="catalog-skeleton-card"
+                  width="100%"
+                  height="340px"
+                  radius="18px"
+                />
+              ))}
+            </div>
+          </div>
+        ) : filteredProducts.length === 0 ? (
           <div className="catalog-empty-box">
             <div className={`catalog-empty-icon-wrap ${hasNoFavoritesAtAll ? 'is-favorites' : ''}`}>
               {hasNoFavoritesAtAll ? <Heart size={30} strokeWidth={2.2} /> : <Search size={28} strokeWidth={2.2} />}

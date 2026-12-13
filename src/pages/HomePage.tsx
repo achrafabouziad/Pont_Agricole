@@ -10,6 +10,10 @@ import {
   ClipboardCheck,
   MoonStar,
   ShoppingBag,
+  Truck,
+  Award,
+  CheckCircle,
+  Clock,
 } from 'lucide-react';
 
 interface HomePageProps {
@@ -57,6 +61,53 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
         onExploreCatalog={() => onNavigate('catalog')}
         onCreateAccount={() => onNavigate('auth')}
       />
+
+      {/* 2. Chiffres Clés — Crédibilité B2B (Trust Bar) */}
+      <RevealSection as="div" className="home-stats-section" variant="up" stagger={40}>
+        <div className="container">
+          <div className="home-stats-grid">
+            <div className="home-stat-card">
+              <div className="home-stat-icon">
+                <Truck size={20} strokeWidth={2} />
+              </div>
+              <div className="home-stat-body">
+                <span className="home-stat-val">24h</span>
+                <span className="home-stat-label">Livraison dès 07h00</span>
+              </div>
+            </div>
+
+            <div className="home-stat-card">
+              <div className="home-stat-icon">
+                <Award size={20} strokeWidth={2} />
+              </div>
+              <div className="home-stat-body">
+                <span className="home-stat-val">100%</span>
+                <span className="home-stat-label">Sélection Primeur CHR</span>
+              </div>
+            </div>
+
+            <div className="home-stat-card">
+              <div className="home-stat-icon">
+                <CheckCircle size={20} strokeWidth={2} />
+              </div>
+              <div className="home-stat-body">
+                <span className="home-stat-val">6</span>
+                <span className="home-stat-label">Zones de livraison au Maroc</span>
+              </div>
+            </div>
+
+            <div className="home-stat-card">
+              <div className="home-stat-icon">
+                <Clock size={20} strokeWidth={2} />
+              </div>
+              <div className="home-stat-body">
+                <span className="home-stat-val">21h00</span>
+                <span className="home-stat-label">Clôture des commandes</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </RevealSection>
 
       {/* 2. Catégories — carousel photo snap (mobile) / grille 4 architecturale (desktop) */}
       {categories.length > 0 && (
