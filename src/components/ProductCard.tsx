@@ -100,7 +100,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }
           <Heart
             size={16}
             fill={isFav ? '#ef4444' : 'none'}
-            color={isFav ? '#ef4444' : '#64748b'}
+            color={isFav ? '#ef4444' : '#4b6354'}
             strokeWidth={isFav ? 2.5 : 2}
           />
         </button>

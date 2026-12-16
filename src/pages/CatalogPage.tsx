@@ -132,7 +132,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
               ? 'Mes Favoris'
               : selectedCategoryObj
               ? selectedCategoryObj.name
-              : 'Produits Frais'}
+              : 'Catalogue'}
           </h1>
 
           {hasNoFavoritesAtAll ? (
@@ -230,7 +230,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                 ? 'Mes Produits Favoris'
                 : selectedCategoryObj
                 ? selectedCategoryObj.name
-                : 'Catalogue Produits Frais'}
+                : 'Catalogue Produits'}
             </h1>
             <p className="catalog-subtitle">
               Approvisionnement direct pour Cafés, Restaurants et Hôtels au Maroc.

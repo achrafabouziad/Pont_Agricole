@@ -248,7 +248,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
                 <span style={{ fontWeight: 800, fontSize: '1rem', color: '#166534', letterSpacing: '-0.02em', display: 'block', lineHeight: 1.1 }}>
                   Thamara
                 </span>
-                <span style={{ fontSize: '0.62rem', letterSpacing: '0.12em', color: '#64748b', textTransform: 'uppercase', fontWeight: 600 }}>
+                <span style={{ fontSize: '0.62rem', letterSpacing: '0.12em', color: '#4b6354', textTransform: 'uppercase', fontWeight: 600 }}>
                   Fruits & Légumes en Gros
                 </span>
               </div>
@@ -434,7 +434,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
                       transform: 'translateY(-50%)',
                       background: 'none',
                       border: 'none',
-                      color: '#64748b',
+                      color: '#4b6354',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -469,7 +469,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
               {showForgotPassword && (
                 <div
                   style={{
-                    backgroundColor: '#f8fafc',
+                    backgroundColor: '#f7f8f5',
                     border: '1.5px solid #bbf7d0',
                     borderRadius: '12px',
                     padding: '1rem',
@@ -485,14 +485,14 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
                     <button
                       type="button"
                       onClick={() => setShowForgotPassword(false)}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', padding: '2px', display: 'flex', alignItems: 'center' }}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#7b9484', padding: '2px', display: 'flex', alignItems: 'center' }}
                       title="Fermer"
                     >
                       <X size={15} />
                     </button>
                   </div>
 
-                  <p style={{ fontSize: '0.78rem', color: '#475569', lineHeight: 1.45, margin: '0 0 0.8rem 0' }}>
+                  <p style={{ fontSize: '0.78rem', color: '#435b4c', lineHeight: 1.45, margin: '0 0 0.8rem 0' }}>
                     Pour des raisons de sécurité B2B, l'administrateur Thamara réinitialise votre mot de passe immédiatement :
                   </p>
 
@@ -523,8 +523,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
                       href="tel:0707296123"
                       style={{
                         backgroundColor: '#ffffff',
-                        color: '#1e293b',
-                        border: '1.5px solid #cbd5e1',
+                        color: '#11261a',
+                        border: '1.5px solid #dbe7df',
                         borderRadius: '8px',
                         padding: '0.6rem 1rem',
                         fontSize: '0.8rem',
@@ -551,7 +551,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
                 {loading ? 'Connexion en cours...' : 'Se connecter'}
               </button>
 
-              <div style={{ textAlign: 'center', fontSize: '0.84rem', color: '#64748b' }}>
+              <div style={{ textAlign: 'center', fontSize: '0.84rem', color: '#4b6354' }}>
                 Pas encore de compte ?{' '}
                 <button
                   type="button"
@@ -651,7 +651,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
               <div className="auth-fields-grid">
                 <div className="auth-field-col">
                   <label className="auth-minimal-label">
-                    <span style={{ fontWeight: 700, color: '#0f172a' }}>Numéro de Téléphone *</span>
+                    <span style={{ fontWeight: 700, color: '#0a1f12' }}>Numéro de Téléphone *</span>
                     <span style={{ fontSize: '0.7rem', color: '#166534', fontWeight: 600 }}>Obligatoire</span>
                   </label>
                   <div className="auth-phone-container">
@@ -688,14 +688,14 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
                       required
                     />
                   </div>
-                  <div style={{ fontSize: '0.69rem', color: '#64748b', marginTop: '0.2rem' }}>
+                  <div style={{ fontSize: '0.69rem', color: '#4b6354', marginTop: '0.2rem' }}>
                     Pour le suivi des commandes & contact commercial.
                   </div>
                 </div>
 
                 <div className="auth-field-col">
                   <label className="auth-minimal-label">
-                    <span style={{ fontWeight: 700, color: '#0f172a' }}>Nom d'utilisateur (Username) *</span>
+                    <span style={{ fontWeight: 700, color: '#0a1f12' }}>Nom d'utilisateur (Username) *</span>
                     <span style={{ fontSize: '0.7rem', color: '#166534', fontWeight: 600 }}>Pour se connecter</span>
                   </label>
                   <input
@@ -709,7 +709,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
                     spellCheck={false}
                     required
                   />
-                  <div style={{ fontSize: '0.69rem', color: '#64748b', marginTop: '0.2rem' }}>
+                  <div style={{ fontSize: '0.69rem', color: '#4b6354', marginTop: '0.2rem' }}>
                     Votre identifiant unique pour vous connecter avec votre mot de passe.
                   </div>
                 </div>
@@ -719,8 +719,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
               <div className="auth-fields-grid">
                 <div className="auth-field-col">
                   <label className="auth-minimal-label">
-                    <span style={{ fontWeight: 700, color: '#0f172a' }}>Mot de Passe *</span>
-                    <span style={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: 400 }}>6+ car.</span>
+                    <span style={{ fontWeight: 700, color: '#0a1f12' }}>Mot de Passe *</span>
+                    <span style={{ fontSize: '0.7rem', color: '#7b9484', fontWeight: 400 }}>6+ car.</span>
                   </label>
                   <input
                     type="password"
@@ -730,14 +730,14 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
                     onChange={(e) => setPassword(e.target.value)}
                     required
                   />
-                  <div style={{ fontSize: '0.69rem', color: '#64748b', marginTop: '0.2rem' }}>
+                  <div style={{ fontSize: '0.69rem', color: '#4b6354', marginTop: '0.2rem' }}>
                     À mémoriser pour accéder à votre espace client B2B.
                   </div>
                 </div>
 
                 <div className="auth-field-col">
                   <label className="auth-minimal-label">
-                    <span style={{ fontWeight: 700, color: '#0f172a' }}>Adresse de l'Établissement *</span>
+                    <span style={{ fontWeight: 700, color: '#0a1f12' }}>Adresse de l'Établissement *</span>
                     <button
                       type="button"
                       onClick={handleAutoLocate}
@@ -785,7 +785,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
                   onChange={(e) => setTermsAgreed(e.target.checked)}
                   style={{ width: '16px', height: '16px', accentColor: '#166534', cursor: 'pointer', flexShrink: 0 }}
                 />
-                <label htmlFor="auth-terms" style={{ fontSize: '0.8rem', color: '#64748b', cursor: 'pointer', lineHeight: 1.35 }}>
+                <label htmlFor="auth-terms" style={{ fontSize: '0.8rem', color: '#4b6354', cursor: 'pointer', lineHeight: 1.35 }}>
                   J'accepte les conditions d'accès B2B de la plateforme <strong style={{ color: '#166534' }}>Thamara</strong>
                 </label>
               </div>
@@ -800,7 +800,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
                 {loading ? 'Création du compte...' : 'Créer mon compte professionnel'}
               </button>
 
-              <div style={{ textAlign: 'center', fontSize: '0.84rem', color: '#64748b' }}>
+              <div style={{ textAlign: 'center', fontSize: '0.84rem', color: '#4b6354' }}>
                 Vous avez déjà un compte ?{' '}
                 <button
                   type="button"
@@ -828,7 +828,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
         {/* RIGHT COLUMN: EDITORIAL VISUAL PANEL (MATCHING REFERENCE IMAGE) */}
         <div className="auth-split-visual-col">
           {/* Top Spaced Brand Tag */}
-          <div style={{ letterSpacing: '0.28em', fontSize: '0.75rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
+          <div style={{ letterSpacing: '0.28em', fontSize: '0.75rem', fontWeight: 700, color: '#4b6354', textTransform: 'uppercase' }}>
             T H A M A R A
           </div>
 
@@ -849,7 +849,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
               Le marché de gros pour{' '}
               <span style={{ color: '#166534', fontWeight: 800 }}>vos cuisines</span>
             </h2>
-            <p style={{ marginTop: '0.85rem', fontSize: '0.88rem', color: '#64748b', lineHeight: 1.5, maxWidth: '300px' }}>
+            <p style={{ marginTop: '0.85rem', fontSize: '0.88rem', color: '#4b6354', lineHeight: 1.5, maxWidth: '300px' }}>
               Catalogue en gros, commandes en ligne et facturation professionnelle pour les établissements CHR au Maroc.
             </p>
           </div>
@@ -872,7 +872,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
           />
 
           {/* Subtle Bottom Brand Note */}
-          <div style={{ position: 'relative', zIndex: 2, fontSize: '0.78rem', color: '#94a3b8', letterSpacing: '0.04em', fontWeight: 500 }}>
+          <div style={{ position: 'relative', zIndex: 2, fontSize: '0.78rem', color: '#7b9484', letterSpacing: '0.04em', fontWeight: 500 }}>
             Casablanca · Rabat · Marrakech · Tanger · Agadir · Fès
           </div>
         </div>

@@ -304,7 +304,7 @@ html {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid rgba(14, 61, 31, 0.14);
-  color: #334155;
+  color: #435b4c;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -315,8 +315,8 @@ html {
 
 @media (hover: hover) {
   .pdm-close-btn:hover {
-    background: #f1f5f9;
-    color: #0f172a;
+    background: #f0f7f2;
+    color: #0a1f12;
     transform: scale(1.05);
   }
 }
@@ -706,6 +706,65 @@ html {
 
   .pdm-meta-item:last-child {
     grid-column: 1 / -1;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   10. MOBILE CLARITY & TOUCH TARGETS — phone-first polish
+   ---------------------------------------------------------------------------- */
+
+@media (max-width: 768px) {
+  /* Filter pills: 16px font prevents iOS Safari auto-zoom when tapping a select */
+  .mobile-filter-pill-select,
+  .mobile-filter-pill-btn {
+    font-size: 16px !important;
+    min-height: 42px;
+    padding-top: 0.42rem !important;
+    padding-bottom: 0.42rem !important;
+  }
+
+  /* Back-to-top hidden on mobile: it collides with the floating cart bar and
+     clutters thumb navigation — phones scroll natively */
+  .back-to-top {
+    display: none !important;
+  }
+
+  /* Product sheet: comfortable touch targets for thumbs */
+  .pdm-stepper-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .pdm-add-btn {
+    min-height: 52px;
+  }
+
+  .pdm-fav-btn {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* Cart drawer header: icon-only add button on narrow phones (the footer keeps
+   the full "Continuer mes achats" action) */
+@media (max-width: 480px) {
+  .drawer-header {
+    padding: 0.9rem 1rem !important;
+  }
+
+  .drawer-header button span {
+    display: none;
+  }
+
+  .drawer-header button {
+    padding: 0.5rem !important;
+  }
+}
+
+/* Drawer footer: keep the primary checkout action comfortably reachable */
+@media (max-width: 768px) {
+  .cart-checkout-btn {
+    min-height: 54px;
   }
 }
 

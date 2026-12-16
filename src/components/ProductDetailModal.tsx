@@ -98,7 +98,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             className={`pdm-fav-btn ${isFav ? 'active' : ''}`}
             aria-label={isFav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
           >
-            <Heart size={17} fill={isFav ? '#ef4444' : 'none'} color={isFav ? '#ef4444' : '#64748b'} strokeWidth={isFav ? 2.4 : 2} />
+            <Heart size={17} fill={isFav ? '#ef4444' : 'none'} color={isFav ? '#ef4444' : '#4b6354'} strokeWidth={isFav ? 2.4 : 2} />
           </button>
         </div>
 

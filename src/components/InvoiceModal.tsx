@@ -514,7 +514,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                 flexWrap: 'wrap',
                 gap: '0.5rem',
                 paddingTop: '0.45rem',
-                borderTop: '1px solid #f1f5f9',
+                borderTop: '1px solid #f0f7f2',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
@@ -571,9 +571,9 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                       padding: '0.28rem 0.55rem',
                       borderRadius: '6px',
                       fontSize: '0.78rem',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid #dbe7df',
                       fontWeight: 700,
-                      color: '#1e293b',
+                      color: '#11261a',
                       backgroundColor: '#ffffff',
                     }}
                   >
@@ -588,14 +588,14 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
 
               {invoiceMode === 'global' && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>Affichage :</span>
+                  <span style={{ fontSize: '0.72rem', color: '#4b6354', fontWeight: 600 }}>Affichage :</span>
                   <button
                     type="button"
                     onClick={() => setViewGrouping(viewGrouping === 'consolidated' ? 'detailed' : 'consolidated')}
                     style={{
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid #dbe7df',
                       backgroundColor: '#ffffff',
-                      color: '#334155',
+                      color: '#435b4c',
                       borderRadius: '6px',
                       padding: '0.22rem 0.55rem',
                       fontSize: '0.74rem',
@@ -1037,10 +1037,10 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                   {/* Active data rows */}
                   {rows.map((row, idx) => (
                     <tr key={row.id} style={{ height: '36px' }}>
-                      <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #e2e8f0', padding: '6px 4px', textAlign: 'center', fontWeight: 900, fontSize: '0.92rem' }}>
+                      <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #dbe7df', padding: '6px 4px', textAlign: 'center', fontWeight: 900, fontSize: '0.92rem' }}>
                         {idx + 1}
                       </td>
-                      <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #e2e8f0', padding: '6px 8px', fontSize: '0.9rem' }}>
+                      <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #dbe7df', padding: '6px 8px', fontSize: '0.9rem' }}>
                         {isEditing ? (
                           <input
                             type="text"
@@ -1052,7 +1052,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                           <span>{row.designation}</span>
                         )}
                       </td>
-                      <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #e2e8f0', padding: '6px 4px', textAlign: 'center', fontSize: '0.9rem', fontWeight: 700 }}>
+                      <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #dbe7df', padding: '6px 4px', textAlign: 'center', fontSize: '0.9rem', fontWeight: 700 }}>
                         {isEditing ? (
                           <input
                             type="number"
@@ -1065,7 +1065,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                           <span>{row.caisses || ''}</span>
                         )}
                       </td>
-                      <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #e2e8f0', padding: '6px 4px', textAlign: 'center', fontSize: '0.9rem', fontWeight: 700 }}>
+                      <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #dbe7df', padding: '6px 4px', textAlign: 'center', fontSize: '0.9rem', fontWeight: 700 }}>
                         {isEditing ? (
                           <input
                             type="number"
@@ -1079,7 +1079,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                           <span>{row.qteKg ? row.qteKg.toFixed(1) : ''}</span>
                         )}
                       </td>
-                      <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #e2e8f0', padding: '6px 4px', textAlign: 'center', fontSize: '0.9rem', fontWeight: 700 }}>
+                      <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #dbe7df', padding: '6px 4px', textAlign: 'center', fontSize: '0.9rem', fontWeight: 700 }}>
                         {isEditing ? (
                           <input
                             type="number"
@@ -1093,7 +1093,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                           <span>{row.puKg ? row.puKg.toFixed(2) : ''}</span>
                         )}
                       </td>
-                      <td style={{ borderBottom: '1px solid #e2e8f0', padding: '6px 8px', textAlign: 'right', fontSize: '0.92rem', fontWeight: 800 }}>
+                      <td style={{ borderBottom: '1px solid #dbe7df', padding: '6px 8px', textAlign: 'right', fontSize: '0.92rem', fontWeight: 800 }}>
                         {isEditing ? (
                           <input
                             type="number"
@@ -1107,7 +1107,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                         )}
                       </td>
                       {isEditing && (
-                        <td className="no-print" style={{ borderLeft: '2px solid #000000', borderBottom: '1px solid #e2e8f0', padding: '4px', textAlign: 'center' }}>
+                        <td className="no-print" style={{ borderLeft: '2px solid #000000', borderBottom: '1px solid #dbe7df', padding: '4px', textAlign: 'center' }}>
                           <button
                             type="button"
                             onClick={() => handleRemoveRow(idx)}
@@ -1126,15 +1126,15 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                     const rowNum = rows.length + i + 1;
                     return (
                       <tr key={`empty-${i}`} style={{ height: '36px' }}>
-                        <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #e2e8f0', padding: '6px 4px', textAlign: 'center', fontWeight: 900, fontSize: '0.92rem' }}>
+                        <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #dbe7df', padding: '6px 4px', textAlign: 'center', fontWeight: 900, fontSize: '0.92rem' }}>
                           {rowNum}
                         </td>
-                        <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #e2e8f0', padding: '6px 8px' }}></td>
-                        <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #e2e8f0', padding: '6px 4px' }}></td>
-                        <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #e2e8f0', padding: '6px 4px' }}></td>
-                        <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #e2e8f0', padding: '6px 4px' }}></td>
-                        <td style={{ borderBottom: '1px solid #e2e8f0', padding: '6px 8px' }}></td>
-                        {isEditing && <td className="no-print" style={{ borderLeft: '2px solid #000000', borderBottom: '1px solid #e2e8f0' }}></td>}
+                        <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #dbe7df', padding: '6px 8px' }}></td>
+                        <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #dbe7df', padding: '6px 4px' }}></td>
+                        <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #dbe7df', padding: '6px 4px' }}></td>
+                        <td style={{ borderRight: '2px solid #000000', borderBottom: '1px solid #dbe7df', padding: '6px 4px' }}></td>
+                        <td style={{ borderBottom: '1px solid #dbe7df', padding: '6px 8px' }}></td>
+                        {isEditing && <td className="no-print" style={{ borderLeft: '2px solid #000000', borderBottom: '1px solid #dbe7df' }}></td>}
                       </tr>
                     );
                   })}

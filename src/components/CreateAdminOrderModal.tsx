@@ -368,7 +368,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
           display: 'flex',
           flexDirection: 'column',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
-          border: '1px solid #e2e8f0',
+          border: '1px solid #dbe7df',
           overflow: 'hidden',
           animation: 'fadeInModal 0.2s ease-out',
         }}
@@ -377,8 +377,8 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
         <div
           style={{
             padding: '1.25rem 1.5rem',
-            borderBottom: '1px solid #e2e8f0',
-            backgroundColor: '#f8fafc',
+            borderBottom: '1px solid #dbe7df',
+            backgroundColor: '#f7f8f5',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -406,7 +406,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                 style={{
                   fontSize: '1.25rem',
                   fontWeight: 800,
-                  color: '#0f172a',
+                  color: '#0a1f12',
                   margin: 0,
                   display: 'flex',
                   alignItems: 'center',
@@ -428,7 +428,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                   Admin B2B
                 </span>
               </h2>
-              <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem', color: '#64748b' }}>
+              <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem', color: '#4b6354' }}>
                 Créez une commande pour un client indisponible ou par téléphone, et ouvrez immédiatement sa Facture commerciale.
               </p>
             </div>
@@ -440,9 +440,9 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
             style={{
               padding: '0.5rem',
               borderRadius: '8px',
-              border: '1px solid #e2e8f0',
+              border: '1px solid #dbe7df',
               backgroundColor: '#ffffff',
-              color: '#64748b',
+              color: '#4b6354',
               cursor: isSubmitting ? 'not-allowed' : 'pointer',
               display: 'flex',
               alignItems: 'center',
@@ -488,7 +488,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
           <div
             style={{
               backgroundColor: '#ffffff',
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid #dbe7df',
               borderRadius: '12px',
               padding: '1.25rem',
             }}
@@ -505,7 +505,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Building2 size={18} style={{ color: '#166534' }} />
-                <strong style={{ fontSize: '0.95rem', color: '#0f172a' }}>
+                <strong style={{ fontSize: '0.95rem', color: '#0a1f12' }}>
                   1. Identification du Client
                 </strong>
               </div>
@@ -514,7 +514,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
               <div
                 style={{
                   display: 'inline-flex',
-                  backgroundColor: '#f1f5f9',
+                  backgroundColor: '#f0f7f2',
                   padding: '3px',
                   borderRadius: '10px',
                   gap: '4px',
@@ -530,7 +530,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                     fontSize: '0.8rem',
                     fontWeight: clientMode === 'registered' ? 700 : 500,
                     backgroundColor: clientMode === 'registered' ? '#ffffff' : 'transparent',
-                    color: clientMode === 'registered' ? '#166534' : '#64748b',
+                    color: clientMode === 'registered' ? '#166534' : '#4b6354',
                     boxShadow: clientMode === 'registered' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
                     cursor: 'pointer',
                   }}
@@ -547,7 +547,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                     fontSize: '0.8rem',
                     fontWeight: clientMode === 'direct' ? 700 : 500,
                     backgroundColor: clientMode === 'direct' ? '#ffffff' : 'transparent',
-                    color: clientMode === 'direct' ? '#166534' : '#64748b',
+                    color: clientMode === 'direct' ? '#166534' : '#4b6354',
                     boxShadow: clientMode === 'direct' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
                     cursor: 'pointer',
                   }}
@@ -560,7 +560,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
             {/* Mode Client Inscrit */}
             {clientMode === 'registered' && (
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '0.4rem' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#435b4c', marginBottom: '0.4rem' }}>
                   Choisir l'établissement parmi les clients inscrits :
                 </label>
                 <select
@@ -570,11 +570,11 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                     width: '100%',
                     padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
-                    border: '1.5px solid #cbd5e1',
+                    border: '1.5px solid #dbe7df',
                     fontSize: '0.9rem',
                     fontWeight: 600,
                     backgroundColor: '#ffffff',
-                    color: '#0f172a',
+                    color: '#0a1f12',
                     marginBottom: '0.85rem',
                   }}
                 >
@@ -601,20 +601,20 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                     }}
                   >
                     <div>
-                      <span style={{ color: '#64748b' }}>Établissement : </span>
+                      <span style={{ color: '#4b6354' }}>Établissement : </span>
                       <strong style={{ color: '#166534' }}>{businessName}</strong>
                     </div>
                     <div>
-                      <span style={{ color: '#64748b' }}>Responsable : </span>
-                      <strong style={{ color: '#0f172a' }}>{customerName}</strong>
+                      <span style={{ color: '#4b6354' }}>Responsable : </span>
+                      <strong style={{ color: '#0a1f12' }}>{customerName}</strong>
                     </div>
                     <div>
-                      <span style={{ color: '#64748b' }}>Téléphone : </span>
-                      <strong style={{ color: '#0f172a' }}>{customerPhone}</strong>
+                      <span style={{ color: '#4b6354' }}>Téléphone : </span>
+                      <strong style={{ color: '#0a1f12' }}>{customerPhone}</strong>
                     </div>
                     <div>
-                      <span style={{ color: '#64748b' }}>Ville & Adresse : </span>
-                      <strong style={{ color: '#0f172a' }}>{deliveryCity} ({deliveryAddress || 'Non spécifiée'})</strong>
+                      <span style={{ color: '#4b6354' }}>Ville & Adresse : </span>
+                      <strong style={{ color: '#0a1f12' }}>{deliveryCity} ({deliveryAddress || 'Non spécifiée'})</strong>
                     </div>
                   </div>
                 )}
@@ -625,7 +625,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
             {clientMode === 'direct' && (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.85rem' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '0.3rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#435b4c', marginBottom: '0.3rem' }}>
                     Nom de l'établissement / Restaurant *
                   </label>
                   <input
@@ -638,14 +638,14 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                       width: '100%',
                       padding: '0.55rem 0.75rem',
                       borderRadius: '8px',
-                      border: '1.5px solid #cbd5e1',
+                      border: '1.5px solid #dbe7df',
                       fontSize: '0.88rem',
                     }}
                   />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '0.3rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#435b4c', marginBottom: '0.3rem' }}>
                     Nom du Contact / Responsable *
                   </label>
                   <input
@@ -658,14 +658,14 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                       width: '100%',
                       padding: '0.55rem 0.75rem',
                       borderRadius: '8px',
-                      border: '1.5px solid #cbd5e1',
+                      border: '1.5px solid #dbe7df',
                       fontSize: '0.88rem',
                     }}
                   />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '0.3rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#435b4c', marginBottom: '0.3rem' }}>
                     Numéro de Téléphone / WhatsApp *
                   </label>
                   <input
@@ -678,14 +678,14 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                       width: '100%',
                       padding: '0.55rem 0.75rem',
                       borderRadius: '8px',
-                      border: '1.5px solid #cbd5e1',
+                      border: '1.5px solid #dbe7df',
                       fontSize: '0.88rem',
                     }}
                   />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '0.3rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#435b4c', marginBottom: '0.3rem' }}>
                     Ville *
                   </label>
                   <select
@@ -695,7 +695,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                       width: '100%',
                       padding: '0.55rem 0.75rem',
                       borderRadius: '8px',
-                      border: '1.5px solid #cbd5e1',
+                      border: '1.5px solid #dbe7df',
                       fontSize: '0.88rem',
                       backgroundColor: '#ffffff',
                     }}
@@ -707,7 +707,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                 </div>
 
                 <div style={{ gridColumn: '1 / -1' }}>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '0.3rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#435b4c', marginBottom: '0.3rem' }}>
                     Adresse de l'Établissement
                   </label>
                   <input
@@ -719,7 +719,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                       width: '100%',
                       padding: '0.55rem 0.75rem',
                       borderRadius: '8px',
-                      border: '1.5px solid #cbd5e1',
+                      border: '1.5px solid #dbe7df',
                       fontSize: '0.88rem',
                     }}
                   />
@@ -732,21 +732,21 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
           <div
             style={{
               backgroundColor: '#ffffff',
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid #dbe7df',
               borderRadius: '12px',
               padding: '1.25rem',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
               <Calendar size={18} style={{ color: '#166534' }} />
-              <strong style={{ fontSize: '0.95rem', color: '#0f172a' }}>
+              <strong style={{ fontSize: '0.95rem', color: '#0a1f12' }}>
                 2. Planification & Statut
               </strong>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '0.3rem' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#435b4c', marginBottom: '0.3rem' }}>
                   Date Souhaitée *
                 </label>
                 <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
@@ -759,7 +759,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                       flex: 1,
                       padding: '0.55rem 0.75rem',
                       borderRadius: '8px',
-                      border: '1.5px solid #cbd5e1',
+                      border: '1.5px solid #dbe7df',
                       fontSize: '0.88rem',
                     }}
                   />
@@ -783,7 +783,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '0.3rem' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#435b4c', marginBottom: '0.3rem' }}>
                   Statut de la Commande *
                 </label>
                 <select
@@ -793,7 +793,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                     width: '100%',
                     padding: '0.55rem 0.75rem',
                     borderRadius: '8px',
-                    border: '1.5px solid #cbd5e1',
+                    border: '1.5px solid #dbe7df',
                     fontSize: '0.88rem',
                     backgroundColor: '#ffffff',
                     fontWeight: 600,
@@ -808,7 +808,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
               </div>
 
               <div style={{ gridColumn: '1 / -1' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '0.3rem' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#435b4c', marginBottom: '0.3rem' }}>
                   Remarques ou Instructions (Optionnel)
                 </label>
                 <input
@@ -820,7 +820,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                     width: '100%',
                     padding: '0.55rem 0.75rem',
                     borderRadius: '8px',
-                    border: '1.5px solid #cbd5e1',
+                    border: '1.5px solid #dbe7df',
                     fontSize: '0.88rem',
                   }}
                 />
@@ -832,7 +832,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
           <div
             style={{
               backgroundColor: '#ffffff',
-              border: '1.5px solid #e2e8f0',
+              border: '1.5px solid #dbe7df',
               borderRadius: '12px',
               padding: '1.25rem',
             }}
@@ -840,7 +840,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <ShoppingCart size={18} style={{ color: '#166534' }} />
-                <strong style={{ fontSize: '0.95rem', color: '#0f172a' }}>
+                <strong style={{ fontSize: '0.95rem', color: '#0a1f12' }}>
                   3. Sélection des Produits & Prix Négociés ({items.length} article{items.length > 1 ? 's' : ''})
                 </strong>
               </div>
@@ -852,10 +852,10 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
             {/* Quick product selector bar */}
             <div
               style={{
-                backgroundColor: '#f8fafc',
+                backgroundColor: '#f7f8f5',
                 padding: '0.85rem',
                 borderRadius: '10px',
-                border: '1px solid #e2e8f0',
+                border: '1px solid #dbe7df',
                 marginBottom: '1rem',
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
@@ -864,7 +864,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
               }}
             >
               <div style={{ gridColumn: 'span 2' }}>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#475569', marginBottom: '0.25rem' }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#435b4c', marginBottom: '0.25rem' }}>
                   Rechercher & Choisir un Produit du Catalogue :
                 </label>
                 <div style={{ display: 'flex', gap: '0.4rem' }}>
@@ -877,7 +877,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                       flex: 1,
                       padding: '0.45rem 0.65rem',
                       borderRadius: '6px',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid #dbe7df',
                       fontSize: '0.85rem',
                     }}
                   />
@@ -888,7 +888,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                       flex: 1.5,
                       padding: '0.45rem 0.65rem',
                       borderRadius: '6px',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid #dbe7df',
                       fontSize: '0.85rem',
                       backgroundColor: '#ffffff',
                     }}
@@ -904,7 +904,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#475569', marginBottom: '0.25rem' }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#435b4c', marginBottom: '0.25rem' }}>
                   Quantité ({activeProduct?.unit || 'Unité'}) :
                 </label>
                 <input
@@ -917,14 +917,14 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                     width: '100%',
                     padding: '0.45rem 0.65rem',
                     borderRadius: '6px',
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid #dbe7df',
                     fontSize: '0.85rem',
                   }}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#475569', marginBottom: '0.25rem' }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#435b4c', marginBottom: '0.25rem' }}>
                   Prix Unitaire MAD :
                 </label>
                 <input
@@ -938,7 +938,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                     width: '100%',
                     padding: '0.45rem 0.65rem',
                     borderRadius: '6px',
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid #dbe7df',
                     fontSize: '0.85rem',
                     fontWeight: 700,
                     color: '#166534',
@@ -978,14 +978,14 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                 style={{
                   textAlign: 'center',
                   padding: '2.5rem 1rem',
-                  backgroundColor: '#f8fafc',
+                  backgroundColor: '#f7f8f5',
                   borderRadius: '10px',
-                  border: '1.5px dashed #cbd5e1',
-                  color: '#64748b',
+                  border: '1.5px dashed #dbe7df',
+                  color: '#4b6354',
                 }}
               >
                 <ShoppingCart size={32} style={{ margin: '0 auto 0.5rem', opacity: 0.4 }} />
-                <div style={{ fontWeight: 600, fontSize: '0.9rem', color: '#475569' }}>
+                <div style={{ fontWeight: 600, fontSize: '0.9rem', color: '#435b4c' }}>
                   Aucun produit ajouté à la commande
                 </div>
                 <div style={{ fontSize: '0.8rem', marginTop: '0.2rem' }}>
@@ -996,12 +996,12 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
                   <thead>
-                    <tr style={{ backgroundColor: '#f1f5f9', borderBottom: '1.5px solid #cbd5e1', textAlign: 'left' }}>
-                      <th style={{ padding: '0.6rem 0.75rem', color: '#475569', fontWeight: 700 }}>Produit</th>
-                      <th style={{ padding: '0.6rem 0.75rem', color: '#475569', fontWeight: 700, textAlign: 'center' }}>Unité</th>
-                      <th style={{ padding: '0.6rem 0.75rem', color: '#475569', fontWeight: 700, textAlign: 'center', width: '140px' }}>Quantité</th>
-                      <th style={{ padding: '0.6rem 0.75rem', color: '#475569', fontWeight: 700, textAlign: 'right', width: '140px' }}>Prix Unitaire (DH)</th>
-                      <th style={{ padding: '0.6rem 0.75rem', color: '#475569', fontWeight: 700, textAlign: 'right' }}>Sous-total</th>
+                    <tr style={{ backgroundColor: '#f0f7f2', borderBottom: '1.5px solid #dbe7df', textAlign: 'left' }}>
+                      <th style={{ padding: '0.6rem 0.75rem', color: '#435b4c', fontWeight: 700 }}>Produit</th>
+                      <th style={{ padding: '0.6rem 0.75rem', color: '#435b4c', fontWeight: 700, textAlign: 'center' }}>Unité</th>
+                      <th style={{ padding: '0.6rem 0.75rem', color: '#435b4c', fontWeight: 700, textAlign: 'center', width: '140px' }}>Quantité</th>
+                      <th style={{ padding: '0.6rem 0.75rem', color: '#435b4c', fontWeight: 700, textAlign: 'right', width: '140px' }}>Prix Unitaire (DH)</th>
+                      <th style={{ padding: '0.6rem 0.75rem', color: '#435b4c', fontWeight: 700, textAlign: 'right' }}>Sous-total</th>
                       <th style={{ padding: '0.6rem 0.75rem', textAlign: 'center', width: '45px' }}></th>
                     </tr>
                   </thead>
@@ -1010,7 +1010,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                       <tr
                         key={item.productId}
                         style={{
-                          borderBottom: '1px solid #f1f5f9',
+                          borderBottom: '1px solid #f0f7f2',
                           backgroundColor: idx % 2 === 0 ? '#ffffff' : '#fafafa',
                         }}
                       >
@@ -1023,7 +1023,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                                 style={{ width: '32px', height: '32px', borderRadius: '6px', objectFit: 'cover' }}
                               />
                             )}
-                            <strong style={{ color: '#0f172a' }}>{item.productName}</strong>
+                            <strong style={{ color: '#0a1f12' }}>{item.productName}</strong>
                           </div>
                         </td>
 
@@ -1031,11 +1031,11 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                           <span
                             style={{
                               padding: '0.15rem 0.5rem',
-                              backgroundColor: '#e2e8f0',
+                              backgroundColor: '#dbe7df',
                               borderRadius: '4px',
                               fontSize: '0.75rem',
                               fontWeight: 600,
-                              color: '#334155',
+                              color: '#435b4c',
                             }}
                           >
                             {item.unit}
@@ -1051,7 +1051,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                                 width: '24px',
                                 height: '24px',
                                 borderRadius: '4px',
-                                border: '1px solid #cbd5e1',
+                                border: '1px solid #dbe7df',
                                 backgroundColor: '#ffffff',
                                 cursor: 'pointer',
                                 fontWeight: 700,
@@ -1070,7 +1070,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                                 textAlign: 'center',
                                 padding: '0.2rem',
                                 borderRadius: '4px',
-                                border: '1px solid #cbd5e1',
+                                border: '1px solid #dbe7df',
                                 fontWeight: 700,
                                 fontSize: '0.85rem',
                               }}
@@ -1082,7 +1082,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                                 width: '24px',
                                 height: '24px',
                                 borderRadius: '4px',
-                                border: '1px solid #cbd5e1',
+                                border: '1px solid #dbe7df',
                                 backgroundColor: '#ffffff',
                                 cursor: 'pointer',
                                 fontWeight: 700,
@@ -1113,12 +1113,12 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                                 fontSize: '0.85rem',
                               }}
                             />
-                            <span style={{ fontSize: '0.78rem', color: '#64748b' }}>DH</span>
+                            <span style={{ fontSize: '0.78rem', color: '#4b6354' }}>DH</span>
                           </div>
                         </td>
 
                         <td style={{ padding: '0.65rem 0.75rem', textAlign: 'right' }}>
-                          <strong style={{ color: '#0f172a' }}>
+                          <strong style={{ color: '#0a1f12' }}>
                             {(item.quantity * item.unitPrice).toFixed(2)} DH
                           </strong>
                         </td>
@@ -1150,8 +1150,8 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
           {/* SECTION 4: RÉCAPITULATIF FINANCIER */}
           <div
             style={{
-              backgroundColor: '#f8fafc',
-              border: '1.5px solid #cbd5e1',
+              backgroundColor: '#f7f8f5',
+              border: '1.5px solid #dbe7df',
               borderRadius: '12px',
               padding: '1.25rem',
               display: 'flex',
@@ -1159,9 +1159,9 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
               gap: '0.65rem',
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#475569' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#435b4c' }}>
               <span>Sous-total HT des articles :</span>
-              <strong style={{ color: '#0f172a' }}>{subtotal.toFixed(2)} MAD</strong>
+              <strong style={{ color: '#0a1f12' }}>{subtotal.toFixed(2)} MAD</strong>
             </div>
 
             <div
@@ -1170,8 +1170,8 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                 justifyContent: 'space-between',
                 fontSize: '1.2rem',
                 fontWeight: 800,
-                color: '#0f172a',
-                borderTop: '2px dashed #cbd5e1',
+                color: '#0a1f12',
+                borderTop: '2px dashed #dbe7df',
                 paddingTop: '0.75rem',
                 marginTop: '0.25rem',
               }}
@@ -1189,7 +1189,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
               alignItems: 'center',
               gap: '0.85rem',
               paddingTop: '0.5rem',
-              borderTop: '1px solid #e2e8f0',
+              borderTop: '1px solid #dbe7df',
               flexWrap: 'wrap',
             }}
           >

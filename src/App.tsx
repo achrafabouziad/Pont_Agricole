@@ -405,7 +405,7 @@ class ErrorBoundary extends React.Component<
           <div style={{ maxWidth: '480px', backgroundColor: '#ffffff', padding: '2rem', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <img src="/logo.png" alt="Thamara" style={{ width: '48px', height: '48px', objectFit: 'contain', margin: '0 auto 1rem' }} />
             <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#166534', marginBottom: '0.5rem' }}>Thamara</h2>
-            <p style={{ fontSize: '0.88rem', color: '#64748b', marginBottom: '1.5rem' }}>
+            <p style={{ fontSize: '0.88rem', color: '#4b6354', marginBottom: '1.5rem' }}>
               Une actualisation est nécessaire pour afficher la dernière version de l'application.
             </p>
             <button

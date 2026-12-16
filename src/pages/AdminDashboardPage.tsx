@@ -1529,8 +1529,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                                 fontSize: '0.75rem',
                                 padding: '0.3rem 0.6rem',
                                 backgroundColor: 'transparent',
-                                border: '1px solid #e2e8f0',
-                                color: '#94a3b8',
+                                border: '1px solid #dbe7df',
+                                color: '#7b9484',
                                 fontWeight: 600,
                                 borderRadius: '8px',
                                 cursor: 'pointer',
@@ -1538,7 +1538,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                                 transition: 'all 0.15s ease',
                               }}
                               onMouseEnter={(e) => { e.currentTarget.style.color = '#dc2626'; e.currentTarget.style.borderColor = '#fca5a5'; e.currentTarget.style.backgroundColor = '#fef2f2'; }}
-                              onMouseLeave={(e) => { e.currentTarget.style.color = '#94a3b8'; e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.backgroundColor = 'transparent'; }}
+                              onMouseLeave={(e) => { e.currentTarget.style.color = '#7b9484'; e.currentTarget.style.borderColor = '#dbe7df'; e.currentTarget.style.backgroundColor = 'transparent'; }}
                               title="Supprimer cette commande"
                             >
                               <XCircle size={13} />
@@ -1914,15 +1914,15 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                               fontSize: '0.75rem',
                               padding: '0.3rem 0.6rem',
                               backgroundColor: 'transparent',
-                              border: '1px solid #e2e8f0',
-                              color: '#94a3b8',
+                              border: '1px solid #dbe7df',
+                              color: '#7b9484',
                               fontWeight: 600,
                               borderRadius: '8px',
                               cursor: 'pointer',
                               transition: 'all 0.15s ease',
                             }}
                             onMouseEnter={(e) => { e.currentTarget.style.color = '#dc2626'; e.currentTarget.style.borderColor = '#fca5a5'; e.currentTarget.style.backgroundColor = '#fef2f2'; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.color = '#94a3b8'; e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.backgroundColor = 'transparent'; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.color = '#7b9484'; e.currentTarget.style.borderColor = '#dbe7df'; e.currentTarget.style.backgroundColor = 'transparent'; }}
                             title="Supprimer cette commande"
                           >
                             <XCircle size={13} />
@@ -2062,9 +2062,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                 style={{
                   padding: '0.4rem 0.85rem',
                   borderRadius: '20px',
-                  border: clientStatusFilter === 'offline' ? '2px solid #64748b' : '1px solid var(--border-light)',
-                  backgroundColor: clientStatusFilter === 'offline' ? '#f1f5f9' : '#ffffff',
-                  color: clientStatusFilter === 'offline' ? '#334155' : 'var(--text-main)',
+                  border: clientStatusFilter === 'offline' ? '2px solid #4b6354' : '1px solid var(--border-light)',
+                  backgroundColor: clientStatusFilter === 'offline' ? '#f0f7f2' : '#ffffff',
+                  color: clientStatusFilter === 'offline' ? '#435b4c' : 'var(--text-main)',
                   fontWeight: clientStatusFilter === 'offline' ? 700 : 500,
                   fontSize: '0.82rem',
                   cursor: 'pointer',
@@ -2078,8 +2078,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                 <span
                   style={{
                     fontSize: '0.72rem',
-                    backgroundColor: clientStatusFilter === 'offline' ? '#64748b' : '#f1f5f9',
-                    color: clientStatusFilter === 'offline' ? '#ffffff' : '#475569',
+                    backgroundColor: clientStatusFilter === 'offline' ? '#4b6354' : '#f0f7f2',
+                    color: clientStatusFilter === 'offline' ? '#ffffff' : '#435b4c',
                     borderRadius: '10px',
                     padding: '0.05rem 0.45rem',
                     fontWeight: 700,
@@ -2498,8 +2498,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                                         gap: '0.45rem',
                                         padding: '0.22rem 0.65rem',
                                         borderRadius: '12px',
-                                        backgroundColor: presence.isOnline ? '#ecfdf5' : '#f8fafc',
-                                        border: `1px solid ${presence.isOnline ? '#a7f3d0' : '#e2e8f0'}`,
+                                        backgroundColor: presence.isOnline ? '#ecfdf5' : '#f7f8f5',
+                                        border: `1px solid ${presence.isOnline ? '#a7f3d0' : '#dbe7df'}`,
                                       }}
                                     >
                                       <span className={`presence-dot ${presence.isOnline ? 'online' : 'offline'}`} />
@@ -2507,7 +2507,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                                         style={{
                                           fontSize: '0.76rem',
                                           fontWeight: 700,
-                                          color: presence.isOnline ? '#065f46' : '#475569',
+                                          color: presence.isOnline ? '#065f46' : '#435b4c',
                                         }}
                                       >
                                         {presence.statusText}
@@ -2516,7 +2516,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                                     <div
                                       style={{
                                         fontSize: '0.72rem',
-                                        color: presence.isOnline ? '#047857' : '#64748b',
+                                        color: presence.isOnline ? '#047857' : '#4b6354',
                                         marginTop: '0.25rem',
                                         fontWeight: presence.isOnline ? 600 : 400,
                                         whiteSpace: 'nowrap',
@@ -2635,19 +2635,19 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                                   onClick={() => handleDeleteClient(biz.id, biz.businessName)}
                                   className="btn btn-secondary btn-sm"
                                   style={{
-                                    color: '#94a3b8',
+                                    color: '#7b9484',
                                     fontSize: '0.75rem',
                                     padding: '0.25rem 0.5rem',
                                     display: 'inline-flex',
                                     alignItems: 'center',
                                     gap: '0.25rem',
-                                    border: '1px solid #e2e8f0',
+                                    border: '1px solid #dbe7df',
                                     backgroundColor: 'transparent',
                                     borderRadius: '8px',
                                     transition: 'all 0.15s ease',
                                   }}
                                   onMouseEnter={(e) => { e.currentTarget.style.color = '#dc2626'; e.currentTarget.style.borderColor = '#fca5a5'; e.currentTarget.style.backgroundColor = '#fef2f2'; }}
-                                  onMouseLeave={(e) => { e.currentTarget.style.color = '#94a3b8'; e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.backgroundColor = 'transparent'; }}
+                                  onMouseLeave={(e) => { e.currentTarget.style.color = '#7b9484'; e.currentTarget.style.borderColor = '#dbe7df'; e.currentTarget.style.backgroundColor = 'transparent'; }}
                                   title="Supprimer définitivement ce compte client"
                                 >
                                   <XCircle size={12} />
@@ -2757,8 +2757,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                                 alignItems: 'center',
                                 justifyContent: 'space-between',
                                 padding: '0.42rem 0.7rem',
-                                backgroundColor: presence.isOnline ? '#f0fdf4' : '#f8fafc',
-                                border: `1px solid ${presence.isOnline ? '#bbf7d0' : '#e2e8f0'}`,
+                                backgroundColor: presence.isOnline ? '#f0fdf4' : '#f7f8f5',
+                                border: `1px solid ${presence.isOnline ? '#bbf7d0' : '#dbe7df'}`,
                                 borderRadius: '8px',
                                 margin: '0.6rem 0',
                               }}
@@ -2769,7 +2769,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                                   style={{
                                     fontSize: '0.78rem',
                                     fontWeight: 700,
-                                    color: presence.isOnline ? '#15803d' : '#475569',
+                                    color: presence.isOnline ? '#15803d' : '#435b4c',
                                   }}
                                 >
                                   {presence.statusText}
@@ -2778,7 +2778,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                               <span
                                 style={{
                                   fontSize: '0.73rem',
-                                  color: presence.isOnline ? '#166534' : '#64748b',
+                                  color: presence.isOnline ? '#166534' : '#4b6354',
                                   fontWeight: presence.isOnline ? 700 : 500,
                                 }}
                               >
@@ -2954,16 +2954,16 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                             onClick={() => handleDeleteClient(biz.id, biz.businessName)}
                             className="btn btn-secondary btn-sm"
                             style={{
-                              color: '#94a3b8',
+                              color: '#7b9484',
                               fontSize: '0.75rem',
                               padding: '0.3rem 0.6rem',
-                              border: '1px solid #e2e8f0',
+                              border: '1px solid #dbe7df',
                               backgroundColor: 'transparent',
                               borderRadius: '8px',
                               transition: 'all 0.15s ease',
                             }}
                             onMouseEnter={(e) => { e.currentTarget.style.color = '#dc2626'; e.currentTarget.style.borderColor = '#fca5a5'; e.currentTarget.style.backgroundColor = '#fef2f2'; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.color = '#94a3b8'; e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.backgroundColor = 'transparent'; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.color = '#7b9484'; e.currentTarget.style.borderColor = '#dbe7df'; e.currentTarget.style.backgroundColor = 'transparent'; }}
                             title="Supprimer ce compte client"
                           >
                             <XCircle size={13} />
@@ -3113,14 +3113,14 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                             onClick={() => handleDeleteProduct(p.id)}
                             className="btn btn-secondary btn-sm"
                             style={{
-                              color: '#94a3b8',
-                              border: '1px solid #e2e8f0',
+                              color: '#7b9484',
+                              border: '1px solid #dbe7df',
                               backgroundColor: 'transparent',
                               borderRadius: '8px',
                               transition: 'all 0.15s ease',
                             }}
                             onMouseEnter={(e) => { e.currentTarget.style.color = '#dc2626'; e.currentTarget.style.borderColor = '#fca5a5'; e.currentTarget.style.backgroundColor = '#fef2f2'; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.color = '#94a3b8'; e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.backgroundColor = 'transparent'; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.color = '#7b9484'; e.currentTarget.style.borderColor = '#dbe7df'; e.currentTarget.style.backgroundColor = 'transparent'; }}
                             title="Supprimer"
                           >
                             <XCircle size={14} />
@@ -3205,15 +3205,15 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                       onClick={() => handleDeleteProduct(p.id)}
                       className="btn btn-secondary btn-sm"
                       style={{
-                        color: '#94a3b8',
-                        borderColor: '#e2e8f0',
+                        color: '#7b9484',
+                        borderColor: '#dbe7df',
                         backgroundColor: 'transparent',
                         padding: '0.45rem 0.75rem',
                         borderRadius: '8px',
                         transition: 'all 0.15s ease',
                       }}
                       onMouseEnter={(e) => { e.currentTarget.style.color = '#dc2626'; e.currentTarget.style.borderColor = '#fca5a5'; e.currentTarget.style.backgroundColor = '#fef2f2'; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.color = '#94a3b8'; e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.backgroundColor = 'transparent'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.color = '#7b9484'; e.currentTarget.style.borderColor = '#dbe7df'; e.currentTarget.style.backgroundColor = 'transparent'; }}
                       title="Supprimer"
                     >
                       <XCircle size={14} />
@@ -3672,7 +3672,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                       height: '90px',
                       borderRadius: '10px',
                       overflow: 'hidden',
-                      backgroundColor: '#e2e8f0',
+                      backgroundColor: '#dbe7df',
                       border: '2px solid var(--border-color)',
                       flexShrink: 0,
                       display: 'flex',
@@ -4079,7 +4079,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
               </div>
               <button
                 onClick={() => setPasswordResetClient(null)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', padding: '4px' }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#4b6354', padding: '4px' }}
               >
                 <X size={18} />
               </button>
@@ -4087,26 +4087,26 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
 
             <div className="modal-body" style={{ padding: '1.25rem' }}>
               {/* Infos Client */}
-              <div style={{ backgroundColor: '#f8fafc', padding: '0.85rem 1rem', borderRadius: '8px', marginBottom: '1.2rem', fontSize: '0.82rem', border: '1px solid #e2e8f0' }}>
+              <div style={{ backgroundColor: '#f7f8f5', padding: '0.85rem 1rem', borderRadius: '8px', marginBottom: '1.2rem', fontSize: '0.82rem', border: '1px solid #dbe7df' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
-                  <span style={{ color: '#64748b' }}>Téléphone :</span>
-                  <strong style={{ color: '#0f172a' }}>{passwordResetClient.phone || 'Non renseigné'}</strong>
+                  <span style={{ color: '#4b6354' }}>Téléphone :</span>
+                  <strong style={{ color: '#0a1f12' }}>{passwordResetClient.phone || 'Non renseigné'}</strong>
                 </div>
                 {passwordResetClient.username && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
-                    <span style={{ color: '#64748b' }}>Nom d'utilisateur :</span>
+                    <span style={{ color: '#4b6354' }}>Nom d'utilisateur :</span>
                     <strong style={{ color: '#166534' }}>@{passwordResetClient.username}</strong>
                   </div>
                 )}
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#64748b' }}>Ville :</span>
-                  <span style={{ color: '#0f172a', fontWeight: 600 }}>{passwordResetClient.city}</span>
+                  <span style={{ color: '#4b6354' }}>Ville :</span>
+                  <span style={{ color: '#0a1f12', fontWeight: 600 }}>{passwordResetClient.city}</span>
                 </div>
               </div>
 
               {/* Champ Mot de Passe */}
               <div style={{ marginBottom: '1.2rem' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: '0.4rem' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#435b4c', marginBottom: '0.4rem' }}>
                   Nouveau Mot de Passe *
                 </label>
                 <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
@@ -4127,7 +4127,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                       background: 'none',
                       border: 'none',
                       cursor: 'pointer',
-                      color: '#64748b',
+                      color: '#4b6354',
                       padding: '4px',
                     }}
                     title={showPasswordText ? 'Masquer' : 'Afficher'}
@@ -4135,7 +4135,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                     {showPasswordText ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
-                <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '0.35rem' }}>
+                <div style={{ fontSize: '0.72rem', color: '#4b6354', marginTop: '0.35rem' }}>
                   Minimum 4 caractères. Le client pourra immédiatement se connecter avec ce mot de passe.
                 </div>
               </div>

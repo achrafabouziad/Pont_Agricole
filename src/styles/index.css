@@ -799,7 +799,7 @@ input, select, textarea {
 
 .hero-banner-sub {
   font-size: 0.95rem;
-  color: #cbd5e1;
+  color: #dbe7df;
   line-height: 1.55;
   margin: 0 0 1.25rem;
   max-width: 540px;
@@ -819,7 +819,7 @@ input, select, textarea {
   gap: 0.4rem;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #f1f5f9;
+  color: #f0f7f2;
   font-size: 0.78rem;
   font-weight: 600;
   padding: 0.3rem 0.7rem;
@@ -1912,7 +1912,7 @@ table.data-table td {
   padding: 1.5rem;
   background-color: #ffffff;
   border-radius: 18px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #dbe7df;
   box-shadow: 0 8px 24px rgba(15, 56, 44, 0.04);
 }
 
@@ -1963,7 +1963,7 @@ table.data-table td {
 .client-business-name {
   font-size: 1.5rem;
   font-weight: 800;
-  color: #0f172a;
+  color: #0a1f12;
   margin: 0;
   line-height: 1.2;
   word-break: break-word;
@@ -1996,9 +1996,9 @@ table.data-table td {
   gap: 0.35rem;
   padding: 0.4rem 0.75rem;
   border-radius: 10px;
-  border: 1px solid #e2e8f0;
-  background-color: #f8fafc;
-  color: #475569;
+  border: 1px solid #dbe7df;
+  background-color: #f7f8f5;
+  color: #435b4c;
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -2014,7 +2014,7 @@ table.data-table td {
 
 .client-account-meta-row {
   font-size: 0.86rem;
-  color: #475569;
+  color: #435b4c;
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem 1rem;
@@ -2031,8 +2031,8 @@ table.data-table td {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background-color: #f7f8f5;
+  border: 1px solid #dbe7df;
   border-radius: 12px;
   padding: 0.65rem 1rem;
 }
@@ -2049,14 +2049,14 @@ table.data-table td {
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #64748b;
+  color: #4b6354;
   font-weight: 700;
 }
 
 .client-stat-val {
   font-size: 1.15rem;
   font-weight: 800;
-  color: #0f172a;
+  color: #0a1f12;
 }
 
 .client-stat-price {
@@ -2066,7 +2066,7 @@ table.data-table td {
 .client-stat-divider {
   width: 1px;
   height: 28px;
-  background-color: #e2e8f0;
+  background-color: #dbe7df;
 }
 
 .client-header-actions {
@@ -2106,14 +2106,14 @@ table.data-table td {
 
 .client-history-title {
   font-size: 1.3rem;
-  color: #0f172a;
+  color: #0a1f12;
   font-weight: 800;
   margin: 0;
 }
 
 .client-history-sub {
   font-size: 0.84rem;
-  color: #64748b;
+  color: #4b6354;
 }
 
 .client-global-invoice-card {
@@ -2212,7 +2212,7 @@ table.data-table td {
   padding: 1.25rem;
   background-color: #ffffff;
   border-radius: 16px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #dbe7df;
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
@@ -2223,7 +2223,7 @@ table.data-table td {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f0f7f2;
   padding-bottom: 0.8rem;
 }
 
@@ -2247,12 +2247,12 @@ table.data-table td {
 .client-order-num {
   font-weight: 800;
   font-size: 1.02rem;
-  color: #0f172a;
+  color: #0a1f12;
 }
 
 .client-order-date {
   font-size: 0.78rem;
-  color: #64748b;
+  color: #4b6354;
 }
 
 .client-order-total {
@@ -2265,16 +2265,16 @@ table.data-table td {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
-  background-color: #f8fafc;
-  border: 1px solid #f1f5f9;
+  background-color: #f7f8f5;
+  border: 1px solid #f0f7f2;
   border-radius: 10px;
   padding: 0.65rem 0.85rem;
   font-size: 0.84rem;
-  color: #0f172a;
+  color: #0a1f12;
 }
 
 .client-meta-label {
-  color: #64748b;
+  color: #4b6354;
   display: block;
   font-size: 0.7rem;
   font-weight: 700;
@@ -2291,8 +2291,8 @@ table.data-table td {
 }
 
 .client-order-items-box {
-  background-color: #f8fafc;
-  border: 1px solid #f1f5f9;
+  background-color: #f7f8f5;
+  border: 1px solid #f0f7f2;
   border-radius: 10px;
   padding: 0.75rem 0.9rem;
   font-size: 0.82rem;
@@ -2303,14 +2303,14 @@ table.data-table td {
   justify-content: space-between;
   align-items: center;
   font-weight: 700;
-  color: #0f172a;
+  color: #0a1f12;
   margin-bottom: 0.45rem;
   font-size: 0.8rem;
 }
 
 .client-order-units-count {
   font-size: 0.76rem;
-  color: #64748b;
+  color: #4b6354;
   font-weight: 600;
 }
 
@@ -2324,9 +2324,9 @@ table.data-table td {
   background-color: #ffffff;
   padding: 0.25rem 0.6rem;
   border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #dbe7df;
   font-size: 0.78rem;
-  color: #334155;
+  color: #435b4c;
 }
 
 .client-order-actions {
@@ -2362,9 +2362,9 @@ table.data-table td {
   height: 38px;
   padding: 0;
   border-radius: 10px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #dbe7df;
   background-color: #ffffff;
-  color: #94a3b8;
+  color: #7b9484;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2494,7 +2494,7 @@ table.data-table td {
     font-size: 0.82rem !important;
     line-height: 1.45 !important;
     margin-bottom: 0.85rem !important;
-    color: #e2e8f0 !important;
+    color: #dbe7df !important;
   }
 
   .hero-feature-pills {
@@ -2611,11 +2611,11 @@ table.data-table td {
     min-width: 44px !important;
     border-radius: 50% !important;
     background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #dbe7df !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    color: #1e293b !important;
+    color: #11261a !important;
     cursor: pointer !important;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
     transition: all 0.2s ease !important;
@@ -2626,7 +2626,7 @@ table.data-table td {
 
   .mobile-round-action-btn:active {
     transform: scale(0.95) !important;
-    background: #f1f5f9 !important;
+    background: #f0f7f2 !important;
   }
 
   .mobile-round-action-btn.active {
@@ -2639,7 +2639,7 @@ table.data-table td {
   .catalog-mobile-topbar-title {
     font-size: 1.25rem !important;
     font-weight: 700 !important;
-    color: #0f172a !important;
+    color: #0a1f12 !important;
     margin: 0 !important;
     text-align: center !important;
     flex: 1 !important;
@@ -2675,14 +2675,14 @@ table.data-table td {
     border: none !important;
     outline: none !important;
     font-size: 0.95rem !important;
-    color: #0f172a !important;
+    color: #0a1f12 !important;
     background: transparent !important;
     padding: 0.35rem 0 !important;
     font-family: inherit !important;
   }
 
   .catalog-search-reveal-clear {
-    background: #f1f5f9 !important;
+    background: #f0f7f2 !important;
     border: none !important;
     border-radius: 50% !important;
     width: 24px !important;
@@ -2690,7 +2690,7 @@ table.data-table td {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    color: #64748b !important;
+    color: #4b6354 !important;
     cursor: pointer !important;
     margin-left: 0.5rem !important;
     flex-shrink: 0 !important;
@@ -2722,12 +2722,12 @@ table.data-table td {
     appearance: none !important;
     -webkit-appearance: none !important;
     background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #dbe7df !important;
     border-radius: 9999px !important;
     padding: 0.46rem 1.85rem 0.46rem 0.85rem !important;
     font-size: 0.82rem !important;
     font-weight: 600 !important;
-    color: #334155 !important;
+    color: #435b4c !important;
     cursor: pointer !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
     outline: none !important;
@@ -2746,7 +2746,7 @@ table.data-table td {
     position: absolute !important;
     right: 0.65rem !important;
     pointer-events: none !important;
-    color: #475569 !important;
+    color: #435b4c !important;
     display: flex !important;
     align-items: center !important;
   }
@@ -2756,12 +2756,12 @@ table.data-table td {
     align-items: center !important;
     gap: 0.35rem !important;
     background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #dbe7df !important;
     border-radius: 9999px !important;
     padding: 0.46rem 0.88rem !important;
     font-size: 0.82rem !important;
     font-weight: 600 !important;
-    color: #334155 !important;
+    color: #435b4c !important;
     cursor: pointer !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
     white-space: nowrap !important;
@@ -3375,7 +3375,7 @@ table.data-table td {
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: #94a3b8;
+  color: #7b9484;
   pointer-events: none;
 }
 
@@ -3385,9 +3385,9 @@ table.data-table td {
   padding: 0 2.5rem 0 2.65rem;
   font-size: 15px;
   border-radius: 10px;
-  border: 1.5px solid #e2e8f0;
-  background-color: #f8fafc;
-  color: #0f172a;
+  border: 1.5px solid #dbe7df;
+  background-color: #f7f8f5;
+  color: #0a1f12;
   transition: all 0.2s ease;
   box-sizing: border-box;
 }
@@ -3408,8 +3408,8 @@ table.data-table td {
   height: 22px;
   border-radius: 50%;
   border: none;
-  background-color: #e2e8f0;
-  color: #475569;
+  background-color: #dbe7df;
+  color: #435b4c;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3419,8 +3419,8 @@ table.data-table td {
 }
 
 .catalog-search-clear:hover {
-  background-color: #cbd5e1;
-  color: #0f172a;
+  background-color: #dbe7df;
+  color: #0a1f12;
 }
 
 .catalog-filter-subrow {
@@ -3440,9 +3440,9 @@ table.data-table td {
   font-size: 14px;
   font-weight: 600;
   border-radius: 10px;
-  border: 1.5px solid #e2e8f0;
-  background-color: #f8fafc;
-  color: #1e293b;
+  border: 1.5px solid #dbe7df;
+  background-color: #f7f8f5;
+  color: #11261a;
   cursor: pointer;
   transition: border-color 0.2s ease;
   box-sizing: border-box;
@@ -3460,9 +3460,9 @@ table.data-table td {
   height: 44px;
   padding: 0 1rem;
   border-radius: 10px;
-  border: 1.5px solid #e2e8f0;
-  background-color: #f8fafc;
-  color: #334155;
+  border: 1.5px solid #dbe7df;
+  background-color: #f7f8f5;
+  color: #435b4c;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -3492,7 +3492,7 @@ table.data-table td {
   scrollbar-width: none;
   gap: 0.5rem;
   padding-top: 0.85rem;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #f0f7f2;
   flex-wrap: nowrap;
 }
 
@@ -3511,16 +3511,16 @@ table.data-table td {
   border-radius: 999px;
   font-size: 13.5px;
   font-weight: 600;
-  border: 1.5px solid #e2e8f0;
-  background-color: #f8fafc;
-  color: #334155;
+  border: 1.5px solid #dbe7df;
+  background-color: #f7f8f5;
+  color: #435b4c;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .catalog-cat-pill:hover {
-  background-color: #f1f5f9;
-  border-color: #cbd5e1;
+  background-color: #f0f7f2;
+  border-color: #dbe7df;
 }
 
 .catalog-cat-pill.active {
@@ -3545,7 +3545,7 @@ table.data-table td {
 
 .catalog-count-indicator {
   font-size: 0.85rem;
-  color: #475569;
+  color: #435b4c;
   margin: 0.15rem 0 0.85rem;
   padding: 0 0.15rem;
 }
@@ -3560,7 +3560,7 @@ table.data-table td {
   margin: 2.5rem auto 3rem;
   padding: 2.75rem 1.75rem;
   background-color: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #dbe7df;
   border-radius: 22px;
   box-shadow: 0 10px 30px rgba(15, 56, 44, 0.05);
 }
@@ -3587,14 +3587,14 @@ table.data-table td {
 .catalog-empty-title {
   font-size: 1.18rem;
   font-weight: 800;
-  color: #0f172a;
+  color: #0a1f12;
   margin: 0 0 0.55rem;
   line-height: 1.35;
 }
 
 .catalog-empty-desc {
   font-size: 0.9rem;
-  color: #64748b;
+  color: #4b6354;
   line-height: 1.6;
   margin: 0 0 1.65rem;
   max-width: 310px;
@@ -3677,7 +3677,7 @@ table.data-table td {
   align-items: center;
   justify-content: center;
   padding: 2rem 1.25rem;
-  background-color: #f8fafc;
+  background-color: #f7f8f5;
 }
 
 .auth-split-card {
@@ -3709,7 +3709,7 @@ table.data-table td {
   flex-direction: column;
   justify-content: space-between;
   position: relative;
-  border-left: 1px solid #f1f5f9;
+  border-left: 1px solid #f0f7f2;
   overflow: hidden;
   font-family: 'Plus Jakarta Sans', sans-serif;
 }
@@ -3717,11 +3717,11 @@ table.data-table td {
 /* Highly Visible Switcher at top */
 .auth-segmented-switcher {
   display: inline-flex;
-  background-color: #f1f5f9;
+  background-color: #f0f7f2;
   border-radius: 9999px;
   padding: 0.3rem;
   margin-bottom: 1.6rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #dbe7df;
   gap: 0.3rem;
   width: 100%;
   max-width: 420px;
@@ -3737,7 +3737,7 @@ table.data-table td {
   border: none;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  color: #64748b;
+  color: #4b6354;
   background: transparent;
   display: inline-flex;
   align-items: center;
@@ -3748,7 +3748,7 @@ table.data-table td {
 }
 
 .auth-switcher-tab:hover {
-  color: #0f172a;
+  color: #0a1f12;
 }
 
 .auth-switcher-tab.active {
@@ -3787,7 +3787,7 @@ table.data-table td {
   font-family: 'Outfit', -apple-system, sans-serif;
   font-size: 2.3rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #0a1f12;
   letter-spacing: -0.03em;
   margin: 0 0 0.35rem 0;
   line-height: 1.15;
@@ -3796,7 +3796,7 @@ table.data-table td {
 .auth-subheading {
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 0.88rem;
-  color: #64748b;
+  color: #4b6354;
   margin: 0 0 1.5rem 0;
   line-height: 1.45;
   font-weight: 400;
@@ -3819,7 +3819,7 @@ table.data-table td {
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 0.77rem;
   font-weight: 600;
-  color: #334155;
+  color: #435b4c;
   margin-bottom: 0.35rem;
   display: flex;
   justify-content: space-between;
@@ -3830,12 +3830,12 @@ table.data-table td {
 .auth-minimal-input {
   width: 100%;
   height: 44px;
-  background-color: #f1f5f9;
+  background-color: #f0f7f2;
   border: 1.5px solid transparent;
   border-radius: 8px;
   padding: 0 0.95rem;
   font-size: 0.88rem;
-  color: #0f172a;
+  color: #0a1f12;
   outline: none;
   transition: all 0.2s ease;
   font-family: 'Plus Jakarta Sans', sans-serif;
@@ -3849,7 +3849,7 @@ table.data-table td {
 }
 
 .auth-minimal-input::placeholder {
-  color: #94a3b8;
+  color: #7b9484;
   font-weight: 400;
 }
 
@@ -4011,7 +4011,7 @@ table.data-table td {
 }
 
 .invoice-modal-container {
-  background-color: #f8fafc;
+  background-color: #f7f8f5;
   border-radius: var(--radius-lg);
   max-width: 880px;
   width: 100%;
@@ -4085,7 +4085,7 @@ table.data-table td {
 .invoice-header-subtitle {
   margin: 0;
   font-size: 0.72rem;
-  color: #64748b;
+  color: #4b6354;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4095,9 +4095,9 @@ table.data-table td {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background-color: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  color: #475569;
+  background-color: #f0f7f2;
+  border: 1px solid #dbe7df;
+  color: #435b4c;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4139,7 +4139,7 @@ table.data-table td {
   cursor: pointer;
   border: 1px solid var(--border-light);
   background-color: #ffffff;
-  color: #1e293b;
+  color: #11261a;
   transition: all 0.15s ease;
 }
 
@@ -4150,8 +4150,8 @@ table.data-table td {
 }
 
 .invoice-action-btn.print-btn {
-  background-color: #0f172a;
-  border-color: #0f172a;
+  background-color: #0a1f12;
+  border-color: #0a1f12;
   color: #ffffff;
 }
 
@@ -4171,13 +4171,13 @@ table.data-table td {
   display: flex;
   flex-direction: column;
   align-items: center;
-  background-color: #cbd5e1;
+  background-color: #dbe7df;
 }
 
 @media (max-width: 640px) {
   .invoice-scroll-area {
     padding: 0.5rem 0.25rem !important;
-    background-color: #e2e8f0 !important;
+    background-color: #dbe7df !important;
   }
 }
 
@@ -4380,8 +4380,8 @@ table.data-table td {
     justify-content: center;
     gap: 0.35rem;
     font-size: 0.7rem;
-    color: #475569;
-    background-color: #f1f5f9;
+    color: #435b4c;
+    background-color: #f0f7f2;
     padding: 4px 8px;
     border-radius: 4px;
     margin-bottom: 6px;
@@ -4468,7 +4468,7 @@ table.data-table td {
    ======================================================================== */
 .site-footer {
   background-color: #061a0e;
-  color: #94a3b8;
+  color: #7b9484;
   padding-top: 3.5rem;
   padding-bottom: 2rem;
   margin-top: 4rem;
@@ -4634,11 +4634,11 @@ table.data-table td {
   align-items: center;
   gap: 1rem;
   font-size: 0.78rem;
-  color: #64748b;
+  color: #4b6354;
 }
 
 .footer-copy {
-  color: #64748b;
+  color: #4b6354;
 }
 
 .footer-legal-links {
@@ -4646,11 +4646,11 @@ table.data-table td {
   align-items: center;
   gap: 0.75rem;
   flex-wrap: wrap;
-  color: #64748b;
+  color: #4b6354;
 }
 
 .footer-sep {
-  color: #334155;
+  color: #435b4c;
 }
 
 .footer-admin-btn {
@@ -5415,7 +5415,7 @@ table.data-table td {
 }
 
 .presence-dot.offline {
-  background-color: #94a3b8;
+  background-color: #7b9484;
 }
 
 /* ========================================================================
@@ -5488,7 +5488,7 @@ table.data-table td {
 
 .modern-badge-pill.out-of-stock {
   background-color: rgba(241, 245, 249, 0.95);
-  color: #64748b;
+  color: #4b6354;
   backdrop-filter: blur(4px);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
@@ -5754,8 +5754,8 @@ table.data-table td {
 }
 
 .modern-add-circle-btn:disabled {
-  background-color: #cbd5e1;
-  color: #94a3b8;
+  background-color: #dbe7df;
+  color: #7b9484;
   cursor: not-allowed;
   box-shadow: none;
 }
@@ -5778,9 +5778,9 @@ table.data-table td {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1.5px solid #e2e8f0;
+  border: 1.5px solid #dbe7df;
   background-color: #ffffff;
-  color: #1e293b;
+  color: #11261a;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5791,7 +5791,7 @@ table.data-table td {
 .categories-header-title {
   font-size: 1.45rem;
   font-weight: 800;
-  color: #0f172a;
+  color: #0a1f12;
   margin: 0;
   letter-spacing: -0.02em;
 }
@@ -5807,7 +5807,7 @@ table.data-table td {
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: #94a3b8;
+  color: #7b9484;
   pointer-events: none;
 }
 
@@ -5815,7 +5815,7 @@ table.data-table td {
   width: 100%;
   height: 44px;
   border-radius: 12px;
-  border: 1.5px solid #e2e8f0;
+  border: 1.5px solid #dbe7df;
   background-color: #ffffff;
   padding: 0 1rem 0 2.65rem;
   font-size: 14.5px;
@@ -5923,7 +5923,7 @@ table.data-table td {
   aspect-ratio: 16 / 11;
   position: relative;
   overflow: hidden;
-  background-color: #f8fafc;
+  background-color: #f7f8f5;
 }
 
 .category-modern-img {
@@ -5969,7 +5969,7 @@ table.data-table td {
 
 .category-modern-desc {
   font-size: 0.76rem;
-  color: #64748b;
+  color: #4b6354;
   margin: 0 0 0.55rem;
   line-height: 1.35;
   display: -webkit-box;
@@ -5991,7 +5991,7 @@ table.data-table td {
 .categories-empty {
   text-align: center;
   padding: 3rem 1rem;
-  color: #64748b;
+  color: #4b6354;
   font-size: 0.95rem;
 }
 
