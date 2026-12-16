@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Clock, ShieldCheck, Store, FileText } from 'lucide-react';
+import { ArrowRight, Clock, ShieldCheck, Store, FileText, HandCoins, Truck, ReceiptText } from 'lucide-react';
 import { RevealSection, RevealChild } from '../hooks/useScrollReveal';
 
 interface HeroProps {
@@ -35,6 +35,22 @@ export const Hero: React.FC<HeroProps> = ({ onExploreCatalog, onCreateAccount })
                 Approvisionnement direct de la Halle aux Primeurs pour Cafés, Restaurants et Hôtels au Maroc.
                 Sélectionné chaque nuit au carreau pour la fraîcheur de vos cuisines.
               </p>
+
+              {/* Professional B2B Service Pills */}
+              <div className="hero-feature-pills">
+                <span className="hero-feat-chip">
+                  <HandCoins size={13} className="hero-feat-icon" />
+                  Prix carreau sans intermédiaire
+                </span>
+                <span className="hero-feat-chip">
+                  <Truck size={13} className="hero-feat-icon" />
+                  Livraison avant 07h00
+                </span>
+                <span className="hero-feat-chip">
+                  <ReceiptText size={13} className="hero-feat-icon" />
+                  Facturation ICE en MAD
+                </span>
+              </div>
 
               {/* Action Buttons */}
               <div className="hero-banner-cta-wrap">

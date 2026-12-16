@@ -14,6 +14,12 @@ import {
   Award,
   CheckCircle,
   Clock,
+  HandCoins,
+  Sprout,
+  ClipboardList,
+  UserPlus,
+  CalendarCheck,
+  PackageCheck,
 } from 'lucide-react';
 
 interface HomePageProps {
@@ -240,7 +246,131 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
         </div>
       </RevealSection>
 
-      {/* 4. Bande CTA finale */}
+      {/* 4. Pourquoi choisir Thamara — Engagements B2B */}
+      <RevealSection className="home-advantages-section" aria-label="Pourquoi choisir Thamara" variant="up" stagger={50}>
+        <div className="container">
+          <div className="home-section-header">
+            <div>
+              <span className="home-section-kicker">Engagements Pro</span>
+              <h2 className="home-section-title">Pourquoi les CHR choisissent Thamara</h2>
+              <p className="home-section-subtitle">
+                Une chaîne d&apos;approvisionnement pensée pour les cuisines professionnelles — du carreau de la halle jusqu&apos;à votre échoppe.
+              </p>
+            </div>
+          </div>
+
+          <div className="home-advantages-grid">
+            <RevealChild>
+              <div className="advantage-card">
+                <div className="advantage-icon-wrap amber">
+                  <HandCoins size={21} strokeWidth={2} />
+                </div>
+                <h3 className="advantage-title">Prix de gros directs</h3>
+                <p className="advantage-desc">
+                  Les tarifs du carreau du Marché de Gros, sans marge d&apos;intermédiaire. Facturation claire et stable en Dirham (MAD).
+                </p>
+              </div>
+            </RevealChild>
+
+            <RevealChild>
+              <div className="advantage-card">
+                <div className="advantage-icon-wrap primary">
+                  <Sprout size={21} strokeWidth={2} />
+                </div>
+                <h3 className="advantage-title">Fraîcheur de nuit</h3>
+                <p className="advantage-desc">
+                  Sélection, tri et calibrage chaque nuit au carreau pour des arrivages du lendemain — la fraîcheur que vos cuisines exigent.
+                </p>
+              </div>
+            </RevealChild>
+
+            <RevealChild>
+              <div className="advantage-card">
+                <div className="advantage-icon-wrap primary">
+                  <Truck size={21} strokeWidth={2} />
+                </div>
+                <h3 className="advantage-title">Livraison matinale CHR</h3>
+                <p className="advantage-desc">
+                  Livraison avant l&apos;ouverture de vos cuisines, dans 6 zones de couverture au Maroc — Casablanca à Agadir.
+                </p>
+              </div>
+            </RevealChild>
+
+            <RevealChild>
+              <div className="advantage-card">
+                <div className="advantage-icon-wrap amber">
+                  <ClipboardList size={21} strokeWidth={2} />
+                </div>
+                <h3 className="advantage-title">Commandes sans friction</h3>
+                <p className="advantage-desc">
+                  Panier simple, suivi de vos commandes en temps réel et facturation avec relevés détaillés pour votre comptabilité.
+                </p>
+              </div>
+            </RevealChild>
+          </div>
+        </div>
+      </RevealSection>
+
+      {/* 5. Commander en 3 étapes */}
+      <RevealSection className="home-steps-section" aria-label="Commander en 3 étapes" variant="up" stagger={60}>
+        <div className="container">
+          <div className="home-section-header">
+            <div>
+              <span className="home-section-kicker">Mode d&apos;emploi</span>
+              <h2 className="home-section-title">Commander en 3 étapes</h2>
+              <p className="home-section-subtitle">
+                De l&apos;inscription à la livraison devant votre cuisine, un processus rodé pour les professionnels.
+              </p>
+            </div>
+          </div>
+
+          <div className="home-steps-grid">
+            <RevealChild>
+              <div className="step-card">
+                <span className="step-num">
+                  <UserPlus size={22} strokeWidth={2} />
+                </span>
+                <div>
+                  <h3 className="step-title">Créez votre compte CHR</h3>
+                  <p className="step-desc">
+                    Inscription gratuite, réservée aux restaurants, hôtels, cafés et traiteurs au Maroc.
+                  </p>
+                </div>
+              </div>
+            </RevealChild>
+
+            <RevealChild>
+              <div className="step-card">
+                <span className="step-num">
+                  <CalendarCheck size={22} strokeWidth={2} />
+                </span>
+                <div>
+                  <h3 className="step-title">Commandez avant 21h00</h3>
+                  <p className="step-desc">
+                    Sélectionnez les arrivages du jour au prix de gros — votre commande est préparée pendant la nuit.
+                  </p>
+                </div>
+              </div>
+            </RevealChild>
+
+            <RevealChild>
+              <div className="step-card">
+                <span className="step-num">
+                  <PackageCheck size={22} strokeWidth={2} />
+                </span>
+                <div>
+                  <h3 className="step-title">Recevez avant 07h00</h3>
+                  <p className="step-desc">
+                    Livraison matinale directement dans votre cuisine, avec facture et relevé détaillés.
+                  </p>
+                </div>
+              </div>
+            </RevealChild>
+          </div>
+        </div>
+      </RevealSection>
+
+      {/* 6. Bande CTA finale */}
       <RevealSection className="home-cta-band" variant="scale" duration={600}>
         <div className="container">
           <div className="home-cta-card">

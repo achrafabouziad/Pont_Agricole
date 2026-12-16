@@ -1,0 +1,226 @@
+/* ============================================================================
+   THAMARA — PROFESSIONAL DESIGN REFINEMENT LAYER
+   Global polish pass: brand selection, accessible focus, section accents,
+   footer signature line, auth atmosphere, anchor scroll offset.
+   Loaded last — intentional, high-specificity polish only.
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   1. BRAND TEXT SELECTION & ACCESSIBLE FOCUS
+   ---------------------------------------------------------------------------- */
+::selection {
+  background: rgba(22, 101, 52, 0.18);
+  color: #041b0e;
+}
+
+/* Visible, on-brand keyboard focus ring (never on mouse clicks) */
+:focus-visible {
+  outline: 2px solid #18984b;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Anchor targets never hide under the sticky frosted header */
+html {
+  scroll-padding-top: calc(var(--header-height, 72px) + 16px);
+}
+
+/* ----------------------------------------------------------------------------
+   2. EDITORIAL SECTION KICKERS — signature gold-to-emerald dash
+   ---------------------------------------------------------------------------- */
+.home-section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.home-section-kicker::before {
+  content: "";
+  width: 24px;
+  height: 2px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, #c9a96e 0%, #18984b 100%);
+}
+
+/* ----------------------------------------------------------------------------
+   3. HERO — light-catching top hairline for a crafted, premium edge
+   ---------------------------------------------------------------------------- */
+.hero-banner-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 8%, rgba(232, 213, 163, 0.55) 50%, transparent 92%);
+}
+
+/* ----------------------------------------------------------------------------
+   4. TRUST STATS — gradient accent bar reveals on hover
+   ---------------------------------------------------------------------------- */
+.home-stat-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.home-stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #166534 0%, #c9a96e 100%);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.home-stat-card:hover::before {
+  opacity: 1;
+}
+
+/* ----------------------------------------------------------------------------
+   5. HOME — keep the "3 steps" band on the paper background so the page
+      alternates white / paper rhythm (advantages stay white)
+   ---------------------------------------------------------------------------- */
+.home-steps-section {
+  background-color: transparent !important;
+  border-top: none !important;
+}
+
+/* ----------------------------------------------------------------------------
+   5b. STEPS — icon chips instead of raw numerals (desktop & mobile)
+   ---------------------------------------------------------------------------- */
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+  color: var(--primary-700);
+  margin-bottom: 1rem;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+@media (hover: hover) {
+  .step-card:hover .step-num {
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   6. FOOTER — signature gradient hairline + tactile link micro-interactions
+   ---------------------------------------------------------------------------- */
+.site-footer {
+  position: relative;
+}
+
+.site-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 4%, #c9a96e 32%, #18984b 68%, transparent 96%);
+  opacity: 0.55;
+}
+
+.footer-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: color 0.16s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.footer-link-btn::before {
+  content: "";
+  width: 0;
+  height: 1.5px;
+  border-radius: 2px;
+  background: #c9a96e;
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
+}
+
+@media (hover: hover) {
+  .footer-link-btn:hover {
+    color: #ffffff;
+    transform: translateX(3px);
+  }
+
+  .footer-link-btn:hover::before {
+    width: 12px;
+  }
+}
+
+.footer-contact-link {
+  transition: color 0.16s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .footer-contact-link:hover {
+    transform: translateX(2px);
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   7. AUTH GATE — atmospheric backdrop so the first B2B impression feels
+      crafted rather than flat
+   ---------------------------------------------------------------------------- */
+.auth-split-wrapper {
+  background:
+    radial-gradient(58% 48% at 10% 6%, rgba(24, 152, 75, 0.075) 0%, transparent 70%),
+    radial-gradient(52% 46% at 92% 94%, rgba(201, 169, 110, 0.09) 0%, transparent 70%),
+    #f5f8f5;
+}
+
+.auth-split-card {
+  border: 1px solid rgba(14, 61, 31, 0.09);
+  box-shadow:
+    0 36px 72px -18px rgba(4, 27, 14, 0.16),
+    0 0 1px 1px rgba(15, 23, 42, 0.04);
+}
+
+/* ----------------------------------------------------------------------------
+   8. BUTTONS — refined outline hover (calmer, more premium than plain fill)
+   ---------------------------------------------------------------------------- */
+@media (hover: hover) {
+  .btn-outline:hover:not(:disabled) {
+    border-color: rgba(22, 101, 52, 0.45);
+    box-shadow: 0 4px 14px -4px rgba(14, 61, 31, 0.16);
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   9. NEWSLETTER — soft gold glow ring on the dark card
+   ---------------------------------------------------------------------------- */
+.footer-newsletter-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(232, 213, 163, 0.14);
+}
+
+.footer-newsletter-card::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  right: -6%;
+  width: 42%;
+  height: 120%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(232, 213, 163, 0.1) 0%, transparent 70%);
+}

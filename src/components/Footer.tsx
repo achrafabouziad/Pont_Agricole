@@ -130,7 +130,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
 
           {/* Contact & Orders */}
-          <div className="footer-col">
+          <div className="footer-col" id="contact-info">
             <h4 className="footer-col-title">Contact & Commandes</h4>
             <ul className="footer-links">
               {settings?.phone?.trim() && (
