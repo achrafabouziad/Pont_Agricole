@@ -8,18 +8,14 @@ import {
   ArrowRight,
   Store,
   ClipboardCheck,
-  MoonStar,
   ShoppingBag,
-  Truck,
-  Award,
-  CheckCircle,
-  Clock,
+  Building2,
   HandCoins,
-  Sprout,
+  LayoutGrid,
   ClipboardList,
+  ReceiptText,
   UserPlus,
-  CalendarCheck,
-  PackageCheck,
+  ShoppingCart,
 } from 'lucide-react';
 
 interface HomePageProps {
@@ -68,63 +64,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
         onCreateAccount={() => onNavigate('auth')}
       />
 
-      {/* 2. Chiffres Clés — Crédibilité B2B (Trust Bar) */}
-      <RevealSection as="div" className="home-stats-section" variant="up" stagger={40}>
-        <div className="container">
-          <div className="home-stats-grid">
-            <div className="home-stat-card">
-              <div className="home-stat-icon">
-                <Truck size={20} strokeWidth={2} />
-              </div>
-              <div className="home-stat-body">
-                <span className="home-stat-val">24h</span>
-                <span className="home-stat-label">Livraison dès 07h00</span>
-              </div>
-            </div>
-
-            <div className="home-stat-card">
-              <div className="home-stat-icon">
-                <Award size={20} strokeWidth={2} />
-              </div>
-              <div className="home-stat-body">
-                <span className="home-stat-val">100%</span>
-                <span className="home-stat-label">Sélection Primeur CHR</span>
-              </div>
-            </div>
-
-            <div className="home-stat-card">
-              <div className="home-stat-icon">
-                <CheckCircle size={20} strokeWidth={2} />
-              </div>
-              <div className="home-stat-body">
-                <span className="home-stat-val">6</span>
-                <span className="home-stat-label">Zones de livraison au Maroc</span>
-              </div>
-            </div>
-
-            <div className="home-stat-card">
-              <div className="home-stat-icon">
-                <Clock size={20} strokeWidth={2} />
-              </div>
-              <div className="home-stat-body">
-                <span className="home-stat-val">21h00</span>
-                <span className="home-stat-label">Clôture des commandes</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </RevealSection>
-
       {/* 2. Catégories — carousel photo snap (mobile) / grille 4 architecturale (desktop) */}
       {categories.length > 0 && (
         <RevealSection className="home-categories-section" aria-label="Nos catégories" variant="up" stagger={55}>
           <div className="container">
             <div className="home-section-header">
               <div>
-                <span className="home-section-kicker">Mercuriale Fraîche</span>
-                <h2 className="home-section-title">Nos Rayons du Jour</h2>
+                <span className="home-section-kicker">Catalogue en Gros</span>
+                <h2 className="home-section-title">Nos Rayons</h2>
                 <p className="home-section-subtitle">
-                  Le meilleur du carreau, rayon par rayon — sélectionné chaque nuit.
+                  Fruits, légumes et herbes aromatiques, organisés par rayon pour vos achats professionnels.
                 </p>
               </div>
               <button
@@ -169,7 +118,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
                       <div className="cat-card-body">
                         <h3 className="cat-card-name">{cat.name}</h3>
                         <span className="cat-card-link">
-                          Voir les arrivages
+                          Voir les produits
                           <ArrowRight size={14} />
                         </span>
                       </div>
@@ -218,10 +167,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
         <div className="container">
           <div className="home-popular-header">
             <div>
-              <span className="home-section-kicker">Sélection CHR</span>
-              <h2 className="home-popular-title">Produits Populaires</h2>
+              <span className="home-section-kicker">Catalogue CHR</span>
+              <h2 className="home-popular-title">Nos Produits</h2>
               <p className="home-popular-sub">
-                Les références les plus commandées par nos clients CHR cette semaine.
+                Les fruits, légumes et herbes aromatiques disponibles dans notre catalogue en gros.
               </p>
             </div>
             <button
@@ -246,15 +195,15 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
         </div>
       </RevealSection>
 
-      {/* 4. Pourquoi choisir Thamara — Engagements B2B */}
-      <RevealSection className="home-advantages-section" aria-label="Pourquoi choisir Thamara" variant="up" stagger={50}>
+      {/* 4. Pourquoi choisir Thamara — Ce que la plateforme offre */}
+      <RevealSection className="home-advantages-section" aria-label="Ce que la plateforme offre" variant="up" stagger={50}>
         <div className="container">
           <div className="home-section-header">
             <div>
-              <span className="home-section-kicker">Engagements Pro</span>
+              <span className="home-section-kicker">Avantages Pro</span>
               <h2 className="home-section-title">Pourquoi les CHR choisissent Thamara</h2>
               <p className="home-section-subtitle">
-                Une chaîne d&apos;approvisionnement pensée pour les cuisines professionnelles — du carreau de la halle jusqu&apos;à votre échoppe.
+                Tout ce qu&apos;il faut pour acheter en gros simplement : catalogue clair, commandes en ligne et facturation professionnelle.
               </p>
             </div>
           </div>
@@ -265,9 +214,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
                 <div className="advantage-icon-wrap amber">
                   <HandCoins size={21} strokeWidth={2} />
                 </div>
-                <h3 className="advantage-title">Prix de gros directs</h3>
+                <h3 className="advantage-title">Prix de Gros en MAD</h3>
                 <p className="advantage-desc">
-                  Les tarifs du carreau du Marché de Gros, sans marge d&apos;intermédiaire. Facturation claire et stable en Dirham (MAD).
+                  Consultez les prix de gros avant de commander — tout est affiché en dirham marocain (MAD), en toute transparence.
                 </p>
               </div>
             </RevealChild>
@@ -275,11 +224,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
             <RevealChild>
               <div className="advantage-card">
                 <div className="advantage-icon-wrap primary">
-                  <Sprout size={21} strokeWidth={2} />
+                  <LayoutGrid size={21} strokeWidth={2} />
                 </div>
-                <h3 className="advantage-title">Fraîcheur de nuit</h3>
+                <h3 className="advantage-title">Catalogue par Rayons</h3>
                 <p className="advantage-desc">
-                  Sélection, tri et calibrage chaque nuit au carreau pour des arrivages du lendemain — la fraîcheur que vos cuisines exigent.
+                  Fruits, légumes et herbes aromatiques organisés par rayon pour retrouver vos références rapidement.
                 </p>
               </div>
             </RevealChild>
@@ -287,11 +236,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
             <RevealChild>
               <div className="advantage-card">
                 <div className="advantage-icon-wrap primary">
-                  <Truck size={21} strokeWidth={2} />
+                  <ClipboardList size={21} strokeWidth={2} />
                 </div>
-                <h3 className="advantage-title">Livraison matinale CHR</h3>
+                <h3 className="advantage-title">Commandes en Ligne</h3>
                 <p className="advantage-desc">
-                  Livraison avant l&apos;ouverture de vos cuisines, dans 6 zones de couverture au Maroc — Casablanca à Agadir.
+                  Constituez votre panier et passez commande à tout moment, depuis votre mobile ou votre ordinateur.
                 </p>
               </div>
             </RevealChild>
@@ -299,11 +248,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
             <RevealChild>
               <div className="advantage-card">
                 <div className="advantage-icon-wrap amber">
-                  <ClipboardList size={21} strokeWidth={2} />
+                  <ReceiptText size={21} strokeWidth={2} />
                 </div>
-                <h3 className="advantage-title">Commandes sans friction</h3>
+                <h3 className="advantage-title">Facturation &amp; Suivi</h3>
                 <p className="advantage-desc">
-                  Panier simple, suivi de vos commandes en temps réel et facturation avec relevés détaillés pour votre comptabilité.
+                  Factures et relevés détaillés disponibles dans votre espace professionnel, à tout moment.
                 </p>
               </div>
             </RevealChild>
@@ -319,7 +268,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
               <span className="home-section-kicker">Mode d&apos;emploi</span>
               <h2 className="home-section-title">Commander en 3 étapes</h2>
               <p className="home-section-subtitle">
-                De l&apos;inscription à la livraison devant votre cuisine, un processus rodé pour les professionnels.
+                De l&apos;inscription à la commande validée, un processus simple pour les professionnels.
               </p>
             </div>
           </div>
@@ -342,12 +291,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
             <RevealChild>
               <div className="step-card">
                 <span className="step-num">
-                  <CalendarCheck size={22} strokeWidth={2} />
+                  <ShoppingCart size={22} strokeWidth={2} />
                 </span>
                 <div>
-                  <h3 className="step-title">Commandez avant 21h00</h3>
+                  <h3 className="step-title">Remplissez votre panier</h3>
                   <p className="step-desc">
-                    Sélectionnez les arrivages du jour au prix de gros — votre commande est préparée pendant la nuit.
+                    Parcourez le catalogue en gros et ajoutez les références dont votre établissement a besoin.
                   </p>
                 </div>
               </div>
@@ -356,12 +305,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
             <RevealChild>
               <div className="step-card">
                 <span className="step-num">
-                  <PackageCheck size={22} strokeWidth={2} />
+                  <ClipboardCheck size={22} strokeWidth={2} />
                 </span>
                 <div>
-                  <h3 className="step-title">Recevez avant 07h00</h3>
+                  <h3 className="step-title">Validez votre commande</h3>
                   <p className="step-desc">
-                    Livraison matinale directement dans votre cuisine, avec facture et relevé détaillés.
+                    Confirmez votre commande et suivez-la depuis votre espace professionnel.
                   </p>
                 </div>
               </div>
@@ -375,13 +324,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
         <div className="container">
           <div className="home-cta-card">
             <span className="home-cta-kicker">
-              <MoonStar size={15} />
-              Arrivages du lendemain — commande ce soir
+              <Building2 size={15} />
+              Plateforme B2B pour professionnels CHR
             </span>
-            <h2 className="home-cta-title">Prêt à approvisionner vos cuisines ?</h2>
+            <h2 className="home-cta-title">Prêt à commander en gros ?</h2>
             <p className="home-cta-sub">
-              Rejoignez les cafés, restaurants et hôtels qui s&apos;approvisionnent en primeurs frais
-              au meilleur prix de gros — sans intermédiaire, sans mauvaise surprise.
+              Créez votre compte professionnel, parcourez le catalogue en gros et passez vos
+              commandes en ligne — avec facturation professionnelle.
             </p>
             <div className="home-cta-actions">
               <button

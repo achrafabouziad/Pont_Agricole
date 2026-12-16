@@ -56,7 +56,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </div>
             </div>
             <p className="footer-desc">
-              Approvisionnement direct en fruits, légumes et herbes aromatiques pour les professionnels de la restauration et de l'hôtellerie au Maroc.
+              Plateforme B2B de fruits, légumes et herbes aromatiques en gros pour les professionnels de la restauration et de l'hôtellerie au Maroc.
             </p>
             <div className="footer-status-pill">
               <span className="footer-status-dot" />
@@ -107,24 +107,24 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </ul>
           </div>
 
-          {/* Categories / Services */}
+          {/* Platform Services */}
           <div className="footer-col">
-            <h4 className="footer-col-title">Engagements CHR</h4>
+            <h4 className="footer-col-title">Nos Services</h4>
             <ul className="footer-links">
               <li>
-                <span className="footer-static-item">Approvisionnement Terroirs Marocains</span>
+                <span className="footer-static-item">Catalogue Fruits &amp; Légumes en Gros</span>
               </li>
               <li>
-                <span className="footer-static-item">Calibrage & Tri Conforme Cuisines</span>
+                <span className="footer-static-item">Prix en MAD transparents</span>
               </li>
               <li>
-                <span className="footer-static-item">Approvisionnement Direct CHR</span>
+                <span className="footer-static-item">Comptes Professionnels CHR</span>
               </li>
               <li>
-                <span className="footer-static-item">Tarifs de Gros Stables en MAD</span>
+                <span className="footer-static-item">Commandes &amp; Suivi en Ligne</span>
               </li>
               <li>
-                <span className="footer-static-item">Facturation avec Relevés Détaillés</span>
+                <span className="footer-static-item">Facturation &amp; Relevés Détaillés</span>
               </li>
             </ul>
           </div>
@@ -198,9 +198,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         <div className="footer-newsletter">
           <div className="footer-newsletter-card">
             <div className="footer-newsletter-content">
-              <h3 className="footer-newsletter-title">Recevez la Mercuriale du Jour</h3>
+              <h3 className="footer-newsletter-title">Restez Informé</h3>
               <p className="footer-newsletter-desc">
-                Prix de gros, arrivages du carreau et offres CHR directement dans votre boîte de réception.
+                Prix de gros et actualités de la plateforme directement dans votre boîte de réception.
               </p>
             </div>
             <form className="footer-newsletter-form" onSubmit={(e) => e.preventDefault()}>

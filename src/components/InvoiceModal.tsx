@@ -258,7 +258,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
         const totalSum = activeOrders.reduce((sum, o) => sum + (o.total || 0), 0);
         resList.push({
           id: `fallback-${Date.now()}`,
-          designation: 'Articles & Produits frais commandés',
+          designation: 'Articles & Produits commandés',
           caisses: 0,
           qteKg: 1,
           puKg: totalSum,
@@ -295,7 +295,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
         const totalSum = activeOrders.reduce((sum, o) => sum + (o.total || 0), 0);
         mappedRows.push({
           id: `fallback-${Date.now()}`,
-          designation: 'Articles & Produits frais commandés',
+          designation: 'Articles & Produits commandés',
           caisses: 0,
           qteKg: 1,
           puKg: totalSum,

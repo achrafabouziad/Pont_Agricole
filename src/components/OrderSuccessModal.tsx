@@ -78,7 +78,7 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
             <span style={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
               <Package size={14} /> Articles :
             </span>
-            <span style={{ fontWeight: 600 }}>{order.items.length} produits frais</span>
+            <span style={{ fontWeight: 600 }}>{order.items.length} produits</span>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.75rem', fontSize: '1.05rem', fontWeight: 800 }}>

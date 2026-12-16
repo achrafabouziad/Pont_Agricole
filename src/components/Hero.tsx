@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Clock, ShieldCheck, Store, FileText, HandCoins, Truck, ReceiptText } from 'lucide-react';
+import { ArrowRight, Store, HandCoins, ClipboardList, FileText } from 'lucide-react';
 import { RevealSection, RevealChild } from '../hooks/useScrollReveal';
 
 interface HeroProps {
@@ -19,38 +19,22 @@ export const Hero: React.FC<HeroProps> = ({ onExploreCatalog, onCreateAccount })
             <div className="hero-banner-glow" aria-hidden="true" />
 
             <div className="hero-banner-content">
-              {/* Live Wholesale Badge */}
+              {/* B2B Platform Badge */}
               <div className="hero-live-badge">
                 <span className="hero-pulse-dot" />
-                <span>Arrivages du jour • Marché de Gros Casablanca</span>
+                <span>Plateforme B2B • Fruits &amp; Légumes en Gros</span>
               </div>
 
               {/* Editorial Main Title */}
               <h1 className="hero-banner-title">
-                Fruits, Légumes &amp; Herbes Fraîches pour la Restauration
+                Fruits, Légumes &amp; Herbes en Gros pour la Restauration
               </h1>
 
               {/* Authentic B2B Subtitle */}
               <p className="hero-banner-sub">
-                Approvisionnement direct de la Halle aux Primeurs pour Cafés, Restaurants et Hôtels au Maroc.
-                Sélectionné chaque nuit au carreau pour la fraîcheur de vos cuisines.
+                La plateforme B2B des fruits et légumes en gros pour les Cafés, Restaurants
+                et Hôtels au Maroc — catalogue clair et commandes en ligne.
               </p>
-
-              {/* Professional B2B Service Pills */}
-              <div className="hero-feature-pills">
-                <span className="hero-feat-chip">
-                  <HandCoins size={13} className="hero-feat-icon" />
-                  Prix carreau sans intermédiaire
-                </span>
-                <span className="hero-feat-chip">
-                  <Truck size={13} className="hero-feat-icon" />
-                  Livraison avant 07h00
-                </span>
-                <span className="hero-feat-chip">
-                  <ReceiptText size={13} className="hero-feat-icon" />
-                  Facturation ICE en MAD
-                </span>
-              </div>
 
               {/* Action Buttons */}
               <div className="hero-banner-cta-wrap">
@@ -74,35 +58,35 @@ export const Hero: React.FC<HeroProps> = ({ onExploreCatalog, onCreateAccount })
           </div>
         </RevealSection>
 
-        {/* High-End Wholesale Trust & Guarantees Strip */}
+        {/* Platform Capabilities Strip (honest, feature-based) */}
         <RevealSection as="div" className="hero-trust-strip" variant="up" stagger={65}>
-          <RevealChild className="hero-trust-item">
-            <div className="hero-trust-icon-box">
-              <Clock size={17} />
-            </div>
-            <div className="hero-trust-text">
-              <span className="hero-trust-title">Commande avant minuit</span>
-              <span className="hero-trust-desc">Préparation de nuit au carreau</span>
-            </div>
-          </RevealChild>
-
           <RevealChild className="hero-trust-item">
             <div className="hero-trust-icon-box">
               <Store size={17} />
             </div>
             <div className="hero-trust-text">
-              <span className="hero-trust-title">Prix Grossiste Direct</span>
-              <span className="hero-trust-desc">Tarifs carreau sans intermédiaire</span>
+              <span className="hero-trust-title">Catalogue en Gros</span>
+              <span className="hero-trust-desc">Fruits, légumes &amp; herbes</span>
             </div>
           </RevealChild>
 
           <RevealChild className="hero-trust-item">
             <div className="hero-trust-icon-box">
-              <ShieldCheck size={17} />
+              <HandCoins size={17} />
             </div>
             <div className="hero-trust-text">
-              <span className="hero-trust-title">Sélection Primeur</span>
-              <span className="hero-trust-desc">Tri &amp; calibrage CHR garanti</span>
+              <span className="hero-trust-title">Prix en MAD</span>
+              <span className="hero-trust-desc">Tarifs de gros transparents</span>
+            </div>
+          </RevealChild>
+
+          <RevealChild className="hero-trust-item">
+            <div className="hero-trust-icon-box">
+              <ClipboardList size={17} />
+            </div>
+            <div className="hero-trust-text">
+              <span className="hero-trust-title">Commandes en Ligne</span>
+              <span className="hero-trust-desc">Panier &amp; suivi de commande</span>
             </div>
           </RevealChild>
 
@@ -111,8 +95,8 @@ export const Hero: React.FC<HeroProps> = ({ onExploreCatalog, onCreateAccount })
               <FileText size={17} />
             </div>
             <div className="hero-trust-text">
-              <span className="hero-trust-title">Facturation &amp; ICE</span>
-              <span className="hero-trust-desc">Tarifs transparents en MAD</span>
+              <span className="hero-trust-title">Facturation Pro</span>
+              <span className="hero-trust-desc">Factures &amp; relevés détaillés</span>
             </div>
           </RevealChild>
         </RevealSection>

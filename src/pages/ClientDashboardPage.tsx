@@ -217,7 +217,7 @@ export const ClientDashboardPage: React.FC<ClientDashboardPageProps> = ({ onNavi
               </p>
               <button onClick={() => onNavigate('catalog')} className="catalog-empty-btn">
                 <ShoppingBag size={17} />
-                <span>Consulter les produits frais</span>
+                <span>Consulter le catalogue</span>
               </button>
             </div>
           ) : (

@@ -1302,7 +1302,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                     Mercuriale & Cours du Jour Maroc :
                   </strong>
                   <span style={{ fontSize: '0.86rem', color: '#78350f' }}>
-                    Ajustez chaque matin vos prix de vente selon les arrivages des marchés de gros (Casablanca, Souss, Saïss).
+                    Ajustez vos prix de vente selon les cours des marchés de gros (Casablanca, Souss, Saïss).
                   </span>
                 </div>
               </div>
@@ -1830,7 +1830,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                             ))
                           ) : (
                             <div style={{ color: '#166534', fontWeight: 600 }}>
-                              • <strong>1x</strong> Articles & Produits frais ({ord.total.toFixed(2)} DH)
+                              • <strong>1x</strong> Articles & Produits commandés ({ord.total.toFixed(2)} DH)
                             </div>
                           )}
                           {ord.customerNotes && (

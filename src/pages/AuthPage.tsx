@@ -846,11 +846,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess, initialMode = 're
                 margin: 0,
               }}
             >
-              L&apos;excellence primeur pour{' '}
+              Le marché de gros pour{' '}
               <span style={{ color: '#166534', fontWeight: 800 }}>vos cuisines</span>
             </h2>
             <p style={{ marginTop: '0.85rem', fontSize: '0.88rem', color: '#64748b', lineHeight: 1.5, maxWidth: '300px' }}>
-              Sélection maraîchère premium en direct des terroirs marocains pour chefs et gestionnaires CHR.
+              Catalogue en gros, commandes en ligne et facturation professionnelle pour les établissements CHR au Maroc.
             </p>
           </div>
 

@@ -86,7 +86,7 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
               </div>
               <h2 className="category-all-title">Toute la Mercuriale du Jour</h2>
               <p className="category-all-desc">
-                Accédez à l'ensemble de nos {products.length} références fraîches B2B.
+                Accédez à l'ensemble de nos {products.length} références B2B.
               </p>
             </div>
             <div className="category-all-arrow">
@@ -129,7 +129,7 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                   <div className="category-modern-body">
                     <h3 className="category-modern-name">{cat.name}</h3>
                     <div className="category-modern-footer">
-                      <span>Voir les arrivages</span>
+                      <span>Voir les produits</span>
                       <ArrowRight size={13} />
                     </div>
                   </div>

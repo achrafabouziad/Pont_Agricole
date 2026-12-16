@@ -2503,7 +2503,7 @@ class StoreService {
                     id: generateUUID(),
                     orderId: o.id,
                     productId: 'prod-1794160767833',
-                    productNameSnapshot: 'Articles & Produits frais commandés',
+                    productNameSnapshot: 'Articles & Produits commandés',
                     unitSnapshot: 'colis',
                     unitPriceSnapshot: Number(o.total),
                     quantity: 1,

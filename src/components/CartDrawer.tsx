@@ -218,7 +218,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
               <h3 className="cart-empty-title">Votre panier est actuellement vide</h3>
               <p className="cart-empty-sub">
-                Sélectionnez vos fruits, légumes et herbes fraîches directement depuis la mercuriale pro.
+                Sélectionnez vos fruits, légumes et herbes aromatiques directement depuis la mercuriale pro.
               </p>
               <button onClick={onClose} className="btn btn-primary btn-sm">
                 Consulter le catalogue

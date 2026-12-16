@@ -989,7 +989,7 @@ export const CreateAdminOrderModal: React.FC<CreateAdminOrderModalProps> = ({
                   Aucun produit ajouté à la commande
                 </div>
                 <div style={{ fontSize: '0.8rem', marginTop: '0.2rem' }}>
-                  Utilisez le sélecteur ci-dessus pour ajouter des fruits, légumes ou primeurs.
+                  Utilisez le sélecteur ci-dessus pour ajouter des fruits, légumes ou herbes aromatiques.
                 </div>
               </div>
             ) : (
