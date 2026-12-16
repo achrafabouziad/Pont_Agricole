@@ -115,9 +115,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <span className="footer-static-item">Catalogue Fruits &amp; Légumes en Gros</span>
               </li>
               <li>
-                <span className="footer-static-item">Prix en MAD transparents</span>
-              </li>
-              <li>
                 <span className="footer-static-item">Comptes Professionnels CHR</span>
               </li>
               <li>

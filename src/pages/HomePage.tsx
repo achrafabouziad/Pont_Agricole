@@ -64,7 +64,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
           <div className="container">
             <div className="home-section-header">
               <div>
-                <span className="home-section-kicker">Catalogue en Gros</span>
                 <h2 className="home-section-title">Nos Rayons</h2>
                 <p className="home-section-subtitle">
                   Fruits, légumes et herbes aromatiques, organisés par rayon pour vos achats professionnels.
