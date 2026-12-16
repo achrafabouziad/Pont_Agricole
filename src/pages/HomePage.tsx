@@ -10,12 +10,6 @@ import {
   ClipboardCheck,
   ShoppingBag,
   Building2,
-  HandCoins,
-  LayoutGrid,
-  ClipboardList,
-  ReceiptText,
-  UserPlus,
-  ShoppingCart,
 } from 'lucide-react';
 
 interface HomePageProps {
@@ -195,131 +189,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectCategory
         </div>
       </RevealSection>
 
-      {/* 4. Pourquoi choisir Thamara — Ce que la plateforme offre */}
-      <RevealSection className="home-advantages-section" aria-label="Ce que la plateforme offre" variant="up" stagger={50}>
-        <div className="container">
-          <div className="home-section-header">
-            <div>
-              <span className="home-section-kicker">Avantages Pro</span>
-              <h2 className="home-section-title">Pourquoi les CHR choisissent Thamara</h2>
-              <p className="home-section-subtitle">
-                Tout ce qu&apos;il faut pour acheter en gros simplement : catalogue clair, commandes en ligne et facturation professionnelle.
-              </p>
-            </div>
-          </div>
-
-          <div className="home-advantages-grid">
-            <RevealChild>
-              <div className="advantage-card">
-                <div className="advantage-icon-wrap amber">
-                  <HandCoins size={21} strokeWidth={2} />
-                </div>
-                <h3 className="advantage-title">Prix de Gros en MAD</h3>
-                <p className="advantage-desc">
-                  Consultez les prix de gros avant de commander — tout est affiché en dirham marocain (MAD), en toute transparence.
-                </p>
-              </div>
-            </RevealChild>
-
-            <RevealChild>
-              <div className="advantage-card">
-                <div className="advantage-icon-wrap primary">
-                  <LayoutGrid size={21} strokeWidth={2} />
-                </div>
-                <h3 className="advantage-title">Catalogue par Rayons</h3>
-                <p className="advantage-desc">
-                  Fruits, légumes et herbes aromatiques organisés par rayon pour retrouver vos références rapidement.
-                </p>
-              </div>
-            </RevealChild>
-
-            <RevealChild>
-              <div className="advantage-card">
-                <div className="advantage-icon-wrap primary">
-                  <ClipboardList size={21} strokeWidth={2} />
-                </div>
-                <h3 className="advantage-title">Commandes en Ligne</h3>
-                <p className="advantage-desc">
-                  Constituez votre panier et passez commande à tout moment, depuis votre mobile ou votre ordinateur.
-                </p>
-              </div>
-            </RevealChild>
-
-            <RevealChild>
-              <div className="advantage-card">
-                <div className="advantage-icon-wrap amber">
-                  <ReceiptText size={21} strokeWidth={2} />
-                </div>
-                <h3 className="advantage-title">Facturation &amp; Suivi</h3>
-                <p className="advantage-desc">
-                  Factures et relevés détaillés disponibles dans votre espace professionnel, à tout moment.
-                </p>
-              </div>
-            </RevealChild>
-          </div>
-        </div>
-      </RevealSection>
-
-      {/* 5. Commander en 3 étapes */}
-      <RevealSection className="home-steps-section" aria-label="Commander en 3 étapes" variant="up" stagger={60}>
-        <div className="container">
-          <div className="home-section-header">
-            <div>
-              <span className="home-section-kicker">Mode d&apos;emploi</span>
-              <h2 className="home-section-title">Commander en 3 étapes</h2>
-              <p className="home-section-subtitle">
-                De l&apos;inscription à la commande validée, un processus simple pour les professionnels.
-              </p>
-            </div>
-          </div>
-
-          <div className="home-steps-grid">
-            <RevealChild>
-              <div className="step-card">
-                <span className="step-num">
-                  <UserPlus size={22} strokeWidth={2} />
-                </span>
-                <div>
-                  <h3 className="step-title">Créez votre compte CHR</h3>
-                  <p className="step-desc">
-                    Inscription gratuite, réservée aux restaurants, hôtels, cafés et traiteurs au Maroc.
-                  </p>
-                </div>
-              </div>
-            </RevealChild>
-
-            <RevealChild>
-              <div className="step-card">
-                <span className="step-num">
-                  <ShoppingCart size={22} strokeWidth={2} />
-                </span>
-                <div>
-                  <h3 className="step-title">Remplissez votre panier</h3>
-                  <p className="step-desc">
-                    Parcourez le catalogue en gros et ajoutez les références dont votre établissement a besoin.
-                  </p>
-                </div>
-              </div>
-            </RevealChild>
-
-            <RevealChild>
-              <div className="step-card">
-                <span className="step-num">
-                  <ClipboardCheck size={22} strokeWidth={2} />
-                </span>
-                <div>
-                  <h3 className="step-title">Validez votre commande</h3>
-                  <p className="step-desc">
-                    Confirmez votre commande et suivez-la depuis votre espace professionnel.
-                  </p>
-                </div>
-              </div>
-            </RevealChild>
-          </div>
-        </div>
-      </RevealSection>
-
-      {/* 6. Bande CTA finale */}
+      {/* 4. Bande CTA finale */}
       <RevealSection className="home-cta-band" variant="scale" duration={600}>
         <div className="container">
           <div className="home-cta-card">
