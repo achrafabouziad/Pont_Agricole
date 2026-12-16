@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ShoppingCart, Check, Heart, Plus, Minus, X } from 'lucide-react';
 import { Product } from '../types';
 import { store } from '../services/store';
+import { ProductDetailModal } from './ProductDetailModal';
 
 interface ProductCardProps {
   product: Product;
@@ -11,6 +12,7 @@ interface ProductCardProps {
 export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
   const [isFav, setIsFav] = useState<boolean>(store.isFavorite(product.id));
   const [added, setAdded] = useState<boolean>(false);
+  const [showDetails, setShowDetails] = useState<boolean>(false);
   const [cartQty, setCartQty] = useState<number>(() => {
     const item = store.getCart().find((i) => i.product.id === product.id);
     return item ? item.quantity : 0;
@@ -108,16 +110,30 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }
           alt={product.name}
           className="modern-product-img"
           loading="lazy"
+          onClick={(e) => {
+            e.stopPropagation();
+            setShowDetails(true);
+          }}
           onError={(e) => {
             (e.target as HTMLImageElement).src =
               'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80';
           }}
         />
+        <span className="modern-img-details-hint" aria-hidden="true">
+          Voir la fiche
+        </span>
       </div>
 
       {/* Product Information */}
       <div className="modern-product-info">
-        <h3 className="modern-product-title" title={product.name}>
+        <h3
+          className="modern-product-title"
+          title={`${product.name} — voir la fiche produit`}
+          onClick={(e) => {
+            e.stopPropagation();
+            setShowDetails(true);
+          }}
+        >
           {product.name}
         </h3>
 
@@ -193,6 +209,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }
           )}
         </div>
       </div>
+
+      {/* Fiche produit détaillée */}
+      {showDetails && (
+        <ProductDetailModal
+          product={product}
+          onAddToCart={onAddToCart}
+          onClose={() => setShowDetails(false)}
+        />
+      )}
     </div>
   );
 };

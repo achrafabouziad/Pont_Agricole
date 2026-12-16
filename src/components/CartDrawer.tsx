@@ -26,6 +26,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
 
+  // Date minimum selectable: tomorrow (orders are prepared for the next day)
+  const minDateISO = React.useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().split('T')[0];
+  }, []);
+
   const currentUser = store.getCurrentUser();
   const currentBusiness = store.getCurrentBusiness();
   const isAdmin = currentUser?.role === 'admin';
@@ -139,6 +146,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
     if (!requestedDate) {
       setErrorMessage('Veuillez choisir une date souhaitée pour votre commande.');
+      return;
+    }
+
+    if (requestedDate < minDateISO) {
+      setErrorMessage('La date souhaitée doit être à partir de demain — les commandes sont préparées pour le jour suivant.');
       return;
     }
 
@@ -659,8 +671,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     type="date"
                     className="form-input"
                     value={requestedDate}
+                    min={minDateISO}
                     onChange={(e) => setRequestedDate(e.target.value)}
                   />
+                  <div style={{ fontSize: '0.72rem', color: '#166534', marginTop: '0.2rem' }}>
+                    À partir de demain — préparation pour le jour suivant.
+                  </div>
                 </div>
 
                 <div className="form-group" style={{ marginBottom: 0 }}>
