@@ -1,6 +1,6 @@
 import React from 'react';
-import { ArrowRight, Store, HandCoins, ClipboardList, FileText } from 'lucide-react';
-import { RevealSection, RevealChild } from '../hooks/useScrollReveal';
+import { ArrowRight } from 'lucide-react';
+import { RevealSection } from '../hooks/useScrollReveal';
 
 interface HeroProps {
   onExploreCatalog: () => void;
@@ -58,48 +58,6 @@ export const Hero: React.FC<HeroProps> = ({ onExploreCatalog, onCreateAccount })
           </div>
         </RevealSection>
 
-        {/* Platform Capabilities Strip (honest, feature-based) */}
-        <RevealSection as="div" className="hero-trust-strip" variant="up" stagger={65}>
-          <RevealChild className="hero-trust-item">
-            <div className="hero-trust-icon-box">
-              <Store size={17} />
-            </div>
-            <div className="hero-trust-text">
-              <span className="hero-trust-title">Catalogue en Gros</span>
-              <span className="hero-trust-desc">Fruits, légumes &amp; herbes</span>
-            </div>
-          </RevealChild>
-
-          <RevealChild className="hero-trust-item">
-            <div className="hero-trust-icon-box">
-              <HandCoins size={17} />
-            </div>
-            <div className="hero-trust-text">
-              <span className="hero-trust-title">Prix en MAD</span>
-              <span className="hero-trust-desc">Tarifs de gros transparents</span>
-            </div>
-          </RevealChild>
-
-          <RevealChild className="hero-trust-item">
-            <div className="hero-trust-icon-box">
-              <ClipboardList size={17} />
-            </div>
-            <div className="hero-trust-text">
-              <span className="hero-trust-title">Commandes en Ligne</span>
-              <span className="hero-trust-desc">Panier &amp; suivi de commande</span>
-            </div>
-          </RevealChild>
-
-          <RevealChild className="hero-trust-item">
-            <div className="hero-trust-icon-box">
-              <FileText size={17} />
-            </div>
-            <div className="hero-trust-text">
-              <span className="hero-trust-title">Facturation Pro</span>
-              <span className="hero-trust-desc">Factures &amp; relevés détaillés</span>
-            </div>
-          </RevealChild>
-        </RevealSection>
       </div>
     </section>
   );
