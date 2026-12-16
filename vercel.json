@@ -5,10 +5,5 @@
   "framework": "vite",
   "installCommand": "npm install",
   "devCommand": "npm run dev",
-  "regions": ["cdg1"],
-  "env": {
-    "VITE_SUPABASE_URL": "@pont_agricole_supabase_url",
-    "VITE_SUPABASE_ANON_KEY": "@pont_agricole_supabase_anon_key",
-    "VITE_CLERK_PUBLISHABLE_KEY": "@pont_agricole_clerk_publishable_key"
-  }
+  "regions": ["cdg1"]
 }
