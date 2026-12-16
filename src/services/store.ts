@@ -791,28 +791,70 @@ class StoreService {
       updated_at: nowIso,
     };
 
-    if (isSupabaseConfigured && supabase) {
-      try {
-        const adminToken = await this.ensureAdminAuth();
-        const headers: Record<string, string> = {
-          apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-          Authorization: adminToken ? `Bearer ${adminToken}` : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-          'Content-Type': 'application/json',
-          Prefer: 'resolution=merge-duplicates',
-        };
+    if (!isSupabaseConfigured || !supabase) {
+      return { success: false, error: 'Service Supabase non configuré.' };
+    }
 
-        const res = await fetch('https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/businesses', {
-          method: 'POST',
-          headers,
-          body: JSON.stringify(bizPayload),
-        });
-
-        if (!res.ok) {
-          console.warn('Supabase DB business creation fetch status:', res.status, await res.text());
+    // Anti-doublon Clerk : si cet utilisateur possède déjà un établissement actif dans le cloud,
+    // on ne recrée pas de second établissement — on resynchronise simplement sa session.
+    try {
+      const dedupeToken = await this.ensureAdminAuth();
+      const checkRes = await fetch(
+        `https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/businesses?select=id,approval_status,google_maps_url&google_maps_url=like.*${encodeURIComponent(user.id)}*`,
+        {
+          headers: {
+            apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+            Authorization: dedupeToken
+              ? `Bearer ${dedupeToken}`
+              : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+          },
         }
-      } catch (e) {
-        console.warn('Supabase DB business creation error:', e);
+      );
+      if (checkRes.ok) {
+        const rows = await checkRes.json();
+        const existingActive = Array.isArray(rows)
+          ? rows.find((b: any) => b && b.approval_status !== 'rejected')
+          : null;
+        if (existingActive) {
+          await this.syncSessionFromClerkUser(user);
+          return { success: true };
+        }
       }
+    } catch {
+      // Best effort — la création ci-dessous reste le chemin normal
+    }
+
+    let businessSaved = false;
+    try {
+      const adminToken = await this.ensureAdminAuth();
+      const headers: Record<string, string> = {
+        apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+        Authorization: adminToken ? `Bearer ${adminToken}` : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates',
+      };
+
+      const res = await fetch('https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/businesses', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(bizPayload),
+      });
+
+      businessSaved = res.ok;
+      if (!res.ok) {
+        console.warn('Supabase DB business creation fetch status:', res.status, await res.text());
+      }
+    } catch (e) {
+      console.warn('Supabase DB business creation error:', e);
+    }
+
+    // Anti-compte-fantôme : pas d'enregistrement cloud = pas de session ouverte
+    if (!businessSaved) {
+      return {
+        success: false,
+        error:
+          "Votre établissement n'a pas pu être enregistré sur le serveur. Vérifiez votre connexion internet et réessayez.",
+      };
     }
 
     await this.syncSessionFromClerkUser(user);
@@ -1206,6 +1248,26 @@ class StoreService {
       return { success: false, error: 'Service Supabase non configuré.' };
     }
 
+    // Contrôle local rapide (cache navigateur) avant la vérification cloud
+    try {
+      const localBizs = getStored<Business[]>(KEY_BUSINESSES, []);
+      if (
+        Array.isArray(localBizs) &&
+        localBizs.some(
+          (b) =>
+            b &&
+            b.username &&
+            String(b.username).toLowerCase() === cleanUsername &&
+            b.approvalStatus !== 'rejected'
+        )
+      ) {
+        return {
+          success: false,
+          error: "Ce nom d'utilisateur est déjà utilisé. Veuillez en choisir un autre.",
+        };
+      }
+    } catch {}
+
     // Vérifier unicité du nom d'utilisateur dans Supabase businesses
     try {
       const { data: dbCheck } = await supabase
@@ -1219,7 +1281,38 @@ class StoreService {
           error: "Ce nom d'utilisateur est déjà utilisé par un autre établissement. Veuillez en choisir un autre.",
         };
       }
-    } catch {}
+    } catch {
+      // Si la vérification échoue, le contrôle REST ci-dessous et l'insertion cloud restent la garantie finale
+    }
+
+    // Contrôle REST supplémentaire avec le jeton administrateur (fiable même si la lecture anonyme est bloquée par RLS)
+    try {
+      const uniquenessToken = await this.ensureAdminAuth();
+      const checkRes = await fetch(
+        `https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/businesses?select=id,approval_status,username&username=ilike.${encodeURIComponent(cleanUsername)}`,
+        {
+          headers: {
+            apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+            Authorization: uniquenessToken
+              ? `Bearer ${uniquenessToken}`
+              : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+          },
+        }
+      );
+      if (checkRes.ok) {
+        const rows = await checkRes.json();
+        const restDuplicate =
+          Array.isArray(rows) && rows.some((b: any) => b && b.approval_status !== 'rejected');
+        if (restDuplicate) {
+          return {
+            success: false,
+            error: "Ce nom d'utilisateur est déjà utilisé par un autre établissement. Veuillez en choisir un autre.",
+          };
+        }
+      }
+    } catch {
+      // Best effort — l'échec de l'insertion cloud (étape 3) bloquera l'inscription dans ce cas
+    }
 
     const deterministicEmail = params.email?.trim().toLowerCase() || `${cleanUsername}@pontagricole.ma`;
 
@@ -1334,17 +1427,29 @@ class StoreService {
       updated_at: nowIso,
     };
 
+    let businessSaved = false;
     try {
       const res = await fetch('https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/businesses', {
         method: 'POST',
         headers,
         body: JSON.stringify(bizPayload),
       });
+      businessSaved = res.ok;
       if (!res.ok) {
         console.warn('Supabase DB business direct REST insert status:', res.status, await res.text());
       }
     } catch (e) {
       console.warn('Supabase DB business direct REST insert error:', e);
+    }
+
+    // Anti-compte-fantôme : si l'établissement n'est pas enregistré dans le cloud,
+    // aucune session locale n'est ouverte — l'inscription échoue proprement avec un message clair.
+    if (!businessSaved) {
+      return {
+        success: false,
+        error:
+          "Votre établissement n'a pas pu être enregistré sur le serveur. Vérifiez votre connexion internet et réessayez.",
+      };
     }
 
     // 4. Initialisation de la session active
@@ -1799,7 +1904,13 @@ class StoreService {
     if (!p) {
       return INITIAL_PRODUCTS[0];
     }
-    const id = String(p.id || `prod-${Date.now()}`);
+    // Identifiant stable : à défaut d'id, dériver du nom (évite de créer un nouvel id — et donc un doublon — à chaque chargement)
+    const id = String(
+      p.id ||
+        (p.name
+          ? `prod-${String(p.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`
+          : `prod-${Date.now()}`)
+    );
 
     // Priorité absolue à l'image stockée dans localStorage
     const localImg = this.getLocalImage(id);
@@ -1870,6 +1981,38 @@ class StoreService {
       }
     }
 
+    // 4. Déduplication finale : même nom + même unité = un seul produit (la version la plus récente gagne)
+    return this.dedupeProducts(Array.from(map.values()));
+  }
+
+  /** Normalise un nom de produit pour la comparaison (minuscules, espaces compressés) */
+  public normalizeProductName(name: any): string {
+    return String(name || '').toLowerCase().trim().replace(/\s+/g, ' ');
+  }
+
+  /** Clé d'identité métier d'un produit : nom normalisé + unité de vente */
+  public productDedupeKey(p: Product): string {
+    return `${this.normalizeProductName(p.name)}::${String((p as any)?.unit || '').toLowerCase()}`;
+  }
+
+  /** Supprime les doublons catalogue (même nom + unité) en conservant la version la plus récente */
+  public dedupeProducts(list: Product[]): Product[] {
+    if (!Array.isArray(list)) return [];
+    const map = new Map<string, Product>();
+    for (const p of list) {
+      if (!p || !p.id) continue;
+      const key = this.productDedupeKey(p);
+      const existing = map.get(key);
+      if (!existing) {
+        map.set(key, p);
+        continue;
+      }
+      const tExisting = new Date(existing.updatedAt || 0).getTime();
+      const tNew = new Date(p.updatedAt || 0).getTime();
+      if (tNew >= tExisting) {
+        map.set(key, p);
+      }
+    }
     return Array.from(map.values());
   }
 
@@ -1877,7 +2020,7 @@ class StoreService {
 
   public getProductsSync(): Product[] {
     if (this.memoryProducts && this.memoryProducts.length > 0) {
-      return this.memoryProducts;
+      return this.dedupeProducts(this.memoryProducts);
     }
     return INITIAL_PRODUCTS;
   }
@@ -1892,7 +2035,7 @@ class StoreService {
           .order('created_at', { ascending: false });
 
         if (!error && Array.isArray(data) && data.length > 0) {
-          const cloudProducts = data.map((p) => this.normalizeProduct(p));
+          const cloudProducts = this.dedupeProducts(data.map((p) => this.normalizeProduct(p)));
           this.memoryProducts = cloudProducts;
           setStored(KEY_PRODUCTS, cloudProducts);
           return cloudProducts;
@@ -1913,7 +2056,7 @@ class StoreService {
         if (res.ok) {
           const json = await res.json();
           if (Array.isArray(json) && json.length > 0) {
-            const cloudProducts = json.map((p) => this.normalizeProduct(p));
+            const cloudProducts = this.dedupeProducts(json.map((p) => this.normalizeProduct(p)));
             this.memoryProducts = cloudProducts;
             setStored(KEY_PRODUCTS, cloudProducts);
             return cloudProducts;
@@ -1926,8 +2069,9 @@ class StoreService {
     // Récupérer depuis localStorage immédiatement
     const stored = getStored<Product[]>(KEY_PRODUCTS, []);
     if (Array.isArray(stored) && stored.length > 0) {
-      const normalized = stored.map((p) => this.normalizeProduct(p));
+      const normalized = this.dedupeProducts(stored.map((p) => this.normalizeProduct(p)));
       this.memoryProducts = normalized;
+      setStored(KEY_PRODUCTS, normalized);
       return normalized;
     }
 
@@ -1942,7 +2086,7 @@ class StoreService {
               this.setLocalImage(String(item.id), String(item.image_url || item.imageUrl));
             }
           }
-          const normalized = json.map((p) => this.normalizeProduct(p));
+          const normalized = this.dedupeProducts(json.map((p) => this.normalizeProduct(p)));
           this.memoryProducts = normalized;
           setStored(KEY_PRODUCTS, normalized);
           return normalized;
@@ -1950,7 +2094,7 @@ class StoreService {
       }
     } catch {}
 
-    return this.memoryProducts || INITIAL_PRODUCTS;
+    return this.dedupeProducts(this.memoryProducts || INITIAL_PRODUCTS);
   }
 
   public async getProducts(): Promise<Product[]> {
@@ -1962,7 +2106,23 @@ class StoreService {
       throw new Error("Action réservée exclusivement à l'administrateur.");
     }
 
-    // 1. Sauvegarder l'image dans le localStorage local
+    // Anti-doublon : interdit de créer un second produit avec le même nom + unité qu'un produit déjà au catalogue
+    const existingProducts = getStored<Product[]>(KEY_PRODUCTS, []);
+    const isExistingProduct =
+      Array.isArray(existingProducts) && existingProducts.some((p) => p && p.id === product.id);
+    if (!isExistingProduct && Array.isArray(existingProducts)) {
+      const newKey = this.productDedupeKey(product);
+      const duplicate = existingProducts.find(
+        (p) => p && p.id !== product.id && this.productDedupeKey(p) === newKey
+      );
+      if (duplicate) {
+        throw new Error(
+          `Un produit "${duplicate.name}" (${duplicate.unit}) existe déjà dans le catalogue. Modifiez-le plutôt que d'en créer un doublon.`
+        );
+      }
+    }
+
+    // 1. Sauvegarder l'image dans le localStorage local (0 Mo consommé sur Supabase)
     if (product.imageUrl) {
       this.setLocalImage(product.id, product.imageUrl);
     }

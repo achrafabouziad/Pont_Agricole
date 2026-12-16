@@ -687,6 +687,18 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
 
     try {
       await store.saveProduct(prodToSave);
+
+      // Vérification photo : la photo compressée doit être stockée en localStorage (0 Mo consommé sur Supabase).
+      // Si la mémoire du navigateur est pleine, on alerte l'admin au lieu d'un échec silencieux.
+      if (prodToSave.imageUrl && prodToSave.imageUrl.startsWith('data:image/')) {
+        const persistedLocally = store.getLocalImage(prodToSave.id);
+        if (!persistedLocally) {
+          alert(
+            "Le produit est enregistré, mais sa photo n'a pas pu être stockée dans la mémoire du navigateur (localStorage plein).\n\nLibérez de l'espace puis réessayez, ou utilisez une URL d'image."
+          );
+        }
+      }
+
       setIsProductModalOpen(false);
       await loadData(true);
     } catch (err: any) {
