@@ -58,6 +58,13 @@ import {
 import { InvoiceModal } from '../components/InvoiceModal';
 import { CreateAdminOrderModal } from '../components/CreateAdminOrderModal';
 
+const STATUS_COLORS = {
+  online: { bg: 'var(--emerald-100)', color: 'var(--emerald-800)', border: 'var(--emerald-400)' },
+  offline: { bg: 'var(--red-100)', color: 'var(--red-800)', border: 'var(--red-400)' },
+  pending: { bg: 'var(--amber-100)', color: 'var(--amber-800)', border: 'var(--amber-400)' },
+  suspended: { bg: 'var-gray-100', color: 'var(--gray-800)', border: 'var(--gray-400)' },
+};
+
 const QUICK_PHOTO_PRESETS = [
   { label: 'Tomates', url: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=800&q=80' },
   { label: 'Pommes de Terre', url: 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=800&q=80' },
@@ -781,6 +788,49 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
             <h1 className="admin-page-title">Tableau de Bord Administrateur</h1>
           </div>
 
+          <div className="admin-header-user">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <span className="admin-user-avatar">
+                <Lock size={20} className="text-primary" />
+              </span>
+              <div>
+                <span className="admin-user-name" style={{ fontWeight: 600, color: 'var(--primary-900)' }}>
+                  Administrateur
+                </span>
+                <span className="admin-user-phone" style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                  0707296123
+                </span>
+              </div>
+            </div>
+            <button
+              onClick={() => store.logout()}
+              className="btn btn-sm btn-outline"
+              style={{ padding: '0.4rem 0.8rem', fontSize: '0.72rem' }}
+            >
+              Déconnexion
+            </button>
+          </div>
+        </div>
+
+  return (
+    <div style={{ padding: '2.5rem 0 6rem', backgroundColor: 'var(--bg-main)', minHeight: '85vh' }}>
+      <div className="container">
+        {/* Admin Header */}
+        <div className="admin-header-row">
+          <div>
+            <div className="admin-badge-line">
+              <span className="admin-status-badge">
+                <span className="admin-status-dot" /> Direction & Logistique B2B
+              </span>
+              <span className="admin-brand-tag">Thamara Maroc</span>
+            </div>
+            <div className="admin-online-status">
+              <span className="admin-online-dot" />
+              <span className="admin-online-text">Vérification en cours...</span>
+            </div>
+            <h1 className="admin-page-title">Tableau de Bord Administrateur</h1>
+          </div>
+
           <button
             onClick={handleOpenAddProduct}
             className="btn btn-primary btn-sm admin-header-btn"
@@ -799,13 +849,16 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
           >
             <div className="admin-quick-stat-icon clients">
               <Users size={20} />
+              <span className="admin-online-dot-indicator ${onlineBusinessesCount > 0 ? 'online' : 'offline'}">
+                ${onlineBusinessesCount} en ligne
+              </span>
             </div>
             <div className="admin-quick-stat-info">
               <span className="admin-quick-stat-num">{businesses.length}</span>
               <span className="admin-quick-stat-label">Clients Inscrits</span>
             </div>
             {pendingBusinessesCount > 0 ? (
-              <span className="admin-quick-stat-badge alert">{pendingBusinessesCount} en attente</span>
+              <span className="admin-quick-stat-badge alert">${pendingBusinessesCount} en attente</span>
             ) : (
               <span className="admin-quick-stat-badge">Actifs</span>
             )}
@@ -856,7 +909,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
             <Users size={14} />
             <span>Clients Inscrits</span>
             <span className={`admin-tab-count ${pendingBusinessesCount > 0 ? 'alert' : ''}`}>
-              {pendingBusinessesCount > 0 ? `${pendingBusinessesCount} en attente` : businesses.length}
+              {onlineBusinessesCount} en ligne / {businesses.length} total
             </span>
           </button>
 
