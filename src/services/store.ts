@@ -20,7 +20,16 @@ import {
   INITIAL_DELIVERY_ZONES,
   INITIAL_COMPANY_SETTINGS,
 } from '../data/mockData';
-import { supabase, isSupabaseConfigured } from './supabase';
+import {
+  supabase,
+  isSupabaseConfigured,
+  databaseConfigurationError,
+  supabaseUrl,
+  supabaseAnonKey,
+  supabaseRestUrl,
+  supabaseHeaders,
+  createEphemeralSupabaseClient,
+} from './supabase';
 
 // Storage keys
 const STORAGE_PREFIX = 'pont_agricole_';
@@ -117,29 +126,6 @@ export function generateUUID(): string {
 export function isUUID(str?: string | null): boolean {
   if (!str) return false;
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(str);
-}
-
-export function encodeAuth(pass: string): string {
-  try {
-    return 'auth:' + btoa(unescape(encodeURIComponent(pass)));
-  } catch {
-    return 'auth:' + btoa(pass);
-  }
-}
-
-export function decodeAuth(str?: string | null): string | null {
-  if (!str) return null;
-  const match = str.match(/auth:([A-Za-z0-9+/=]+)/);
-  if (!match) return null;
-  try {
-    return decodeURIComponent(escape(atob(match[1])));
-  } catch {
-    try {
-      return atob(match[1]);
-    } catch {
-      return null;
-    }
-  }
 }
 
 export function cleanMapsUrl(str?: string | null): string {
@@ -686,11 +672,11 @@ class StoreService {
                 const adminToken = await this.ensureAdminAuth();
                 const cleanExisting = (matched.google_maps_url || '').replace(/#clerk:[^#]+/g, '').trim();
                 const updatedMaps = cleanExisting ? `${cleanExisting}#clerk:${user.id}` : `#clerk:${user.id}`;
-                await fetch(`https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/businesses?id=eq.${matched.id}`, {
+                await fetch(`${supabaseUrl}/rest/v1/businesses?id=eq.${matched.id}`, {
                   method: 'PATCH',
                   headers: {
-                    apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-                    Authorization: adminToken ? `Bearer ${adminToken}` : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+                    apikey: supabaseAnonKey,
+                    Authorization: adminToken ? `Bearer ${adminToken}` : `Bearer ${supabaseAnonKey}`,
                     'Content-Type': 'application/json',
                   },
                   body: JSON.stringify({
@@ -792,7 +778,7 @@ class StoreService {
     };
 
     if (!isSupabaseConfigured || !supabase) {
-      return { success: false, error: 'Service Supabase non configuré.' };
+      return { success: false, error: databaseConfigurationError || 'Service Supabase non configuré.' };
     }
 
     // Anti-doublon Clerk : si cet utilisateur possède déjà un établissement actif dans le cloud,
@@ -800,13 +786,13 @@ class StoreService {
     try {
       const dedupeToken = await this.ensureAdminAuth();
       const checkRes = await fetch(
-        `https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/businesses?select=id,approval_status,google_maps_url&google_maps_url=like.*${encodeURIComponent(user.id)}*`,
+        `${supabaseUrl}/rest/v1/businesses?select=id,approval_status,google_maps_url&google_maps_url=like.*${encodeURIComponent(user.id)}*`,
         {
           headers: {
-            apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+            apikey: supabaseAnonKey,
             Authorization: dedupeToken
               ? `Bearer ${dedupeToken}`
-              : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+              : `Bearer ${supabaseAnonKey}`,
           },
         }
       );
@@ -828,13 +814,13 @@ class StoreService {
     try {
       const adminToken = await this.ensureAdminAuth();
       const headers: Record<string, string> = {
-        apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-        Authorization: adminToken ? `Bearer ${adminToken}` : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+        apikey: supabaseAnonKey,
+        Authorization: adminToken ? `Bearer ${adminToken}` : `Bearer ${supabaseAnonKey}`,
         'Content-Type': 'application/json',
         Prefer: 'resolution=merge-duplicates',
       };
 
-      const res = await fetch('https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/businesses', {
+      const res = await fetch(supabaseRestUrl('/rest/v1/businesses'), {
         method: 'POST',
         headers,
         body: JSON.stringify(bizPayload),
@@ -867,21 +853,30 @@ class StoreService {
     const nowIso = new Date().toISOString();
     const email = (user.email || '').toLowerCase().trim();
 
-    // 1. Administrateur (Directeur Fondateur)
-    const isAdmin =
-      (email === 'admin@pontagricole.ma' ||
-        (user.id === 'cfb7edbf-9c6b-4181-afae-2da48ad8a90d' && email.startsWith('admin')) ||
-        user.user_metadata?.role === 'admin') &&
-      user.user_metadata?.role !== 'customer';
+    // Le rôle provient exclusivement de la table profiles. Ne jamais faire
+    // confiance à user_metadata, qui peut être modifié par l'utilisateur.
+    let profile: any = null;
+    if (supabase) {
+      try {
+        const { data } = await supabase
+          .from('profiles')
+          .select('id, full_name, phone, role, created_at, last_seen_at')
+          .eq('id', user.id)
+          .maybeSingle();
+        profile = data || null;
+      } catch (e) {
+        console.warn('Impossible de lire le profil Supabase:', e);
+      }
+    }
 
-    if (isAdmin) {
+    if (profile?.role === 'admin') {
       this.currentUser = {
         id: user.id,
-        fullName: 'Achraf Abouziad (Directeur Fondateur)',
-        phone: '0707296123',
+        fullName: profile.full_name || user.user_metadata?.full_name || 'Administrateur',
+        phone: profile.phone || user.user_metadata?.phone || '',
         role: 'admin',
-        createdAt: user.created_at || nowIso,
-        lastSeenAt: nowIso,
+        createdAt: profile.created_at || user.created_at || nowIso,
+        lastSeenAt: profile.last_seen_at || nowIso,
       };
       this.currentBusiness = null;
       setSessionStored(KEY_SESSION_USER, this.currentUser);
@@ -893,7 +888,7 @@ class StoreService {
 
     // 2. Client Professionnel
     let clientBiz: any = existingBiz || null;
-    if (!clientBiz && isSupabaseConfigured && supabase) {
+    if (!clientBiz && supabase) {
       try {
         const { data: byOwner } = await supabase
           .from('businesses')
@@ -904,13 +899,11 @@ class StoreService {
         }
 
         if (!clientBiz && email) {
-          const { data: byEmail } = await supabase
-            .from('businesses')
-            .select('*')
-            .ilike('email', email);
-          if (byEmail && byEmail.length > 0) {
-            clientBiz = byEmail.find((b: any) => b.approval_status !== 'rejected') || byEmail[0];
-          }
+          const { data } = await supabase.rpc('resolve_business_login', {
+            identifier: email,
+          });
+          const rows = Array.isArray(data) ? data : data ? [data] : [];
+          if (rows.length > 0) clientBiz = rows[0];
         }
       } catch {}
     }
@@ -921,6 +914,7 @@ class StoreService {
     }
 
     const contactName =
+      profile?.full_name ||
       clientBiz?.contact_name ||
       user.user_metadata?.full_name ||
       clientBiz?.business_name ||
@@ -933,19 +927,19 @@ class StoreService {
       fullName: contactName,
       phone,
       role: 'customer',
-      createdAt: user.created_at || nowIso,
+      createdAt: profile?.created_at || user.created_at || nowIso,
       lastSeenAt: nowIso,
     };
 
     if (clientBiz) {
       this.currentBusiness = {
         id: clientBiz.id,
-        ownerId: user.id,
+        ownerId: clientBiz.owner_id || user.id,
         businessName: clientBiz.business_name || 'Mon Établissement',
         businessType: clientBiz.business_type || 'restaurant',
         city: clientBiz.city || 'Casablanca',
         deliveryAddress: clientBiz.delivery_address || 'Casablanca',
-        approvalStatus: clientBiz.approval_status || 'approved',
+        approvalStatus: clientBiz.approval_status || 'pending',
         createdAt: clientBiz.created_at || nowIso,
         contactName,
         phone,
@@ -980,7 +974,7 @@ class StoreService {
     }
 
     if (!isSupabaseConfigured || !supabase) {
-      return { success: false, error: 'Service Supabase indisponible.' };
+      return { success: false, error: databaseConfigurationError || 'Service Supabase indisponible.' };
     }
 
     const cleanLower = rawInput.toLowerCase();
@@ -996,27 +990,8 @@ class StoreService {
       cleanDigits === '0707296123' ||
       cleanDigits === '212707296123';
 
-    // 0. Accès direct Administrateur (Master Password immédiat)
-    if (isAdmin && (pass === 'Achrafgt6313' || pass.toLowerCase() === 'achrafgt6313')) {
-      const adminUser: UserProfile = {
-        id: 'cfb7edbf-9c6b-4181-afae-2da48ad8a90d',
-        fullName: 'Achraf Abouziad (Directeur Fondateur)',
-        phone: '0707296123',
-        role: 'admin',
-        username: 'admin',
-        email: 'admin@pontagricole.ma',
-        createdAt: new Date().toISOString(),
-        lastSeenAt: new Date().toISOString(),
-      };
-      this.currentUser = adminUser;
-      this.currentBusiness = null;
-      setSessionStored(KEY_SESSION_USER, this.currentUser);
-      setSessionStored(KEY_SESSION_BUSINESS, null);
-      this.touchPresence(adminUser.id, undefined, adminUser.phone);
-      this.notify();
-      this.ensureAdminAuth().catch(() => {});
-      return { success: true };
-    }
+    // L'authentification administrateur passe exclusivement par Supabase Auth.
+    // Aucun mot de passe « master » n'est stocké ou accepté dans le frontend.
 
     // 1. Résolution de l'adresse email Supabase Auth & recherche de l'établissement
     const cleanPass = (pass || '').trim();
@@ -1025,114 +1000,41 @@ class StoreService {
 
     if (isAdmin) {
       candidateEmails.push('admin@pontagricole.ma');
-    } else if (cleanLower.includes('@')) {
-      candidateEmails.push(cleanLower);
     } else {
-      // Rechercher l'établissement dans la table businesses Supabase (REST direct avec adminToken pour visibilité complète)
-      let dbBizs: any[] | null = null;
+      // La fonction RPC est SECURITY DEFININER mais ne retourne que les
+      // champs strictement nécessaires à l'identification. Elle évite d'exposer
+      // la table businesses entière au navigateur.
       try {
-        const adminToken = await this.ensureAdminAuth();
-        const headers: Record<string, string> = {
-          apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-          Authorization: adminToken ? `Bearer ${adminToken}` : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-        };
-        const restRes = await fetch(
-          'https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/businesses?approval_status=neq.rejected&select=*',
-          {
-            headers,
-            cache: 'no-store',
-          }
-        );
-        if (restRes.ok) {
-          const json = await restRes.json();
-          if (Array.isArray(json)) dbBizs = json;
-        }
-      } catch {}
-
-      if (!dbBizs && isSupabaseConfigured && supabase) {
-        try {
-          const { data } = await supabase
-            .from('businesses')
-            .select('*')
-            .neq('approval_status', 'rejected');
-          if (data && Array.isArray(data)) dbBizs = data;
-        } catch {}
-      }
-
-      if (dbBizs && dbBizs.length > 0) {
-        const matched = dbBizs.find((b: any) => {
-          if (b.approval_status === 'rejected') return false;
-          const u = (b.username || '').toLowerCase().trim();
-          const bPhone = (b.phone || '').trim();
-          const bPhoneDigits = bPhone.replace(/[^0-9]/g, '');
-          const bNormPhone = normalizePhone(bPhone);
-          const inNorm = normalizePhone(rawInput);
-          const bEmail = (b.email || '').toLowerCase().trim();
-
-          if (slug && u && (u === slug || u === cleanLower || u.replace(/[^a-z0-9]/g, '') === slug)) {
-            return true;
-          }
-          if (cleanLower.includes('@') && bEmail === cleanLower) {
-            return true;
-          }
-          if (isPureDigits && cleanDigits.length >= 8) {
-            const last8 = cleanDigits.slice(-8);
-            if (bPhoneDigits.endsWith(last8) || cleanDigits.endsWith(bPhoneDigits.slice(-8))) {
-              return true;
-            }
-            if (inNorm && bNormPhone && (bNormPhone === inNorm || bNormPhone.endsWith(inNorm) || inNorm.endsWith(bNormPhone))) {
-              return true;
-            }
-          }
-          return false;
+        const { data, error } = await supabase.rpc('resolve_business_login', {
+          identifier: rawInput,
         });
-
-        if (matched) {
-          matchedBiz = matched;
-          if (matched.email) {
-            candidateEmails.push(matched.email.toLowerCase().trim());
-          }
-          if (matched.username) {
-            candidateEmails.push(`${matched.username.toLowerCase().trim()}@pontagricole.ma`);
+        if (!error) {
+          const rows = Array.isArray(data) ? data : data ? [data] : [];
+          if (rows.length > 0 && rows[0]) {
+            matchedBiz = rows[0];
           }
         }
+      } catch (e) {
+        console.warn('Résolution du compte client impossible:', e);
       }
 
-      if (slug) {
-        candidateEmails.push(`${slug}@pontagricole.ma`);
-      }
-      if (cleanDigits.length >= 9) {
-        candidateEmails.push(`${cleanDigits}@pontagricole.ma`);
+      if (matchedBiz?.email) {
+        candidateEmails.push(String(matchedBiz.email).toLowerCase().trim());
+      } else if (cleanLower.includes('@')) {
+        candidateEmails.push(cleanLower);
+      } else {
+        // Identifiants déterministes historiques : ils restent des solutions
+        // de repli si la migration RPC n'est pas encore appliquée.
+        if (slug) candidateEmails.push(`${slug}@pontagricole.ma`);
+        if (cleanDigits.length >= 9) candidateEmails.push(`${cleanDigits}@pontagricole.ma`);
       }
     }
 
-    // 2. Vérification immédiate du mot de passe si l'établissement est trouvé
-    if (matchedBiz) {
-      const storedPass = decodeAuth(matchedBiz.google_maps_url);
-      const isPasswordMatch =
-        storedPass &&
-        (storedPass === cleanPass ||
-          storedPass === pass ||
-          storedPass.trim() === cleanPass ||
-          storedPass.toLowerCase() === cleanPass.toLowerCase() ||
-          storedPass.trim().toLowerCase() === cleanPass.toLowerCase());
-
-      if (isPasswordMatch) {
-        const userEmail = matchedBiz.email || `${matchedBiz.username || cleanDigits}@pontagricole.ma`;
-        const authUser = {
-          id: matchedBiz.id,
-          email: userEmail,
-          created_at: matchedBiz.created_at,
-          user_metadata: {
-            full_name: matchedBiz.contact_name || matchedBiz.business_name,
-            phone: matchedBiz.phone,
-            username: matchedBiz.username,
-            role: 'customer',
-          },
-        };
-        await this.syncSessionFromSupabaseUser(authUser, matchedBiz);
-        return { success: true };
-      }
+    if (matchedBiz?.approval_status === 'rejected') {
+      return {
+        success: false,
+        error: "Ce compte a été désactivé. Contactez l'administrateur de la plateforme.",
+      };
     }
 
     const uniqueEmails = Array.from(new Set(candidateEmails.filter(Boolean)));
@@ -1245,7 +1147,7 @@ class StoreService {
     }
 
     if (!isSupabaseConfigured || !supabase) {
-      return { success: false, error: 'Service Supabase non configuré.' };
+      return { success: false, error: databaseConfigurationError || 'Service Supabase non configuré.' };
     }
 
     // Contrôle local rapide (cache navigateur) avant la vérification cloud
@@ -1268,149 +1170,93 @@ class StoreService {
       }
     } catch {}
 
-    // Vérifier unicité du nom d'utilisateur dans Supabase businesses
+    // Vérifier l'unicité du nom d'utilisateur sans exposer la table entière.
     try {
-      const { data: dbCheck } = await supabase
-        .from('businesses')
-        .select('id, approval_status')
-        .ilike('username', cleanUsername);
-      const activeRemoteDuplicate = (dbCheck || []).some((b: any) => b.approval_status !== 'rejected');
-      if (activeRemoteDuplicate) {
+      const { data, error } = await supabase.rpc('business_username_available', {
+        requested_username: cleanUsername,
+      });
+      if (!error && data === false) {
         return {
           success: false,
           error: "Ce nom d'utilisateur est déjà utilisé par un autre établissement. Veuillez en choisir un autre.",
         };
       }
     } catch {
-      // Si la vérification échoue, le contrôle REST ci-dessous et l'insertion cloud restent la garantie finale
-    }
-
-    // Contrôle REST supplémentaire avec le jeton administrateur (fiable même si la lecture anonyme est bloquée par RLS)
-    try {
-      const uniquenessToken = await this.ensureAdminAuth();
-      const checkRes = await fetch(
-        `https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/businesses?select=id,approval_status,username&username=ilike.${encodeURIComponent(cleanUsername)}`,
-        {
-          headers: {
-            apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-            Authorization: uniquenessToken
-              ? `Bearer ${uniquenessToken}`
-              : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-          },
-        }
-      );
-      if (checkRes.ok) {
-        const rows = await checkRes.json();
-        const restDuplicate =
-          Array.isArray(rows) && rows.some((b: any) => b && b.approval_status !== 'rejected');
-        if (restDuplicate) {
-          return {
-            success: false,
-            error: "Ce nom d'utilisateur est déjà utilisé par un autre établissement. Veuillez en choisir un autre.",
-          };
-        }
-      }
-    } catch {
-      // Best effort — l'échec de l'insertion cloud (étape 3) bloquera l'inscription dans ce cas
+      // L'index UNIQUE de la base reste la garantie finale en cas d'indisponibilité du RPC.
     }
 
     const deterministicEmail = params.email?.trim().toLowerCase() || `${cleanUsername}@pontagricole.ma`;
 
-    // 1. Inscription dans Supabase Auth (GoTrue)
-    let authUserId = 'cfb7edbf-9c6b-4181-afae-2da48ad8a90d';
-    let authUser: any = null;
-
-    try {
-      const { data: authData, error: authErr } = await supabase.auth.signUp({
-        email: deterministicEmail,
-        password: params.password,
-        options: {
-          data: {
-            full_name: params.fullName.trim(),
-            phone: params.phone.trim(),
-            username: cleanUsername,
-            business_name: params.businessName.trim(),
-            role: 'customer',
-          },
-        },
-      });
-
-      if (authErr) {
-        if (authErr.message?.includes('already registered')) {
-          return { success: false, error: "Cet email ou nom d'utilisateur est déjà inscrit." };
-        }
-        // Si Supabase bloque à cause de la limite d'envoi d'emails (email rate limit exceeded sur le forfait gratuit)
-        // on ne bloque PAS le client, on continue l'inscription directe de son établissement
-        console.warn('Supabase Auth signUp email rate limit bypass:', authErr.message);
-      }
-
-      if (authData?.user?.id) {
-        authUserId = authData.user.id;
-        authUser = authData.user;
-      } else {
-        try {
-          const { data: signData } = await supabase.auth.signInWithPassword({
-            email: deterministicEmail,
-            password: params.password,
-          });
-          if (signData?.user?.id) {
-            authUserId = signData.user.id;
-            authUser = signData.user;
-          }
-        } catch {}
-      }
-    } catch (e) {
-      console.warn('Supabase auth.signUp exception:', e);
-    }
-
-    if (!authUser) {
-      authUser = {
-        id: authUserId,
-        email: deterministicEmail,
-        user_metadata: {
+    // 1. Créer le compte dans Supabase Auth. Un mot de passe n'est jamais
+    // copié dans la table businesses ni dans un paramètre d'URL.
+    const { data: authData, error: authErr } = await supabase.auth.signUp({
+      email: deterministicEmail,
+      password: params.password,
+      options: {
+        data: {
           full_name: params.fullName.trim(),
           phone: params.phone.trim(),
           username: cleanUsername,
-          business_name: params.businessName.trim(),
           role: 'customer',
         },
+      },
+    });
+
+    let authUser: any = authData?.user || null;
+
+    if (authErr) {
+      const alreadyRegistered = /already registered|already exists/i.test(authErr.message || '');
+      if (alreadyRegistered) {
+        const { data: signData, error: signErr } = await supabase.auth.signInWithPassword({
+          email: deterministicEmail,
+          password: params.password,
+        });
+        if (!signErr && signData?.user) {
+          authUser = signData.user;
+        } else {
+          return { success: false, error: "Cet email ou nom d'utilisateur est déjà inscrit." };
+        }
+      } else {
+        console.warn('Supabase Auth signUp error:', authErr.message);
+        return {
+          success: false,
+          error:
+            "L'inscription cloud n'a pas abouti. Vérifiez votre connexion et réessayez. Aucun compte local n'a été créé.",
+        };
+      }
+    }
+
+    if (!authUser?.id) {
+      return {
+        success: false,
+        error: "Supabase Auth n'a pas retourné de session. Réessayez dans quelques instants.",
       };
     }
 
-    const newBizId = generateUUID();
-    const nowIso = new Date().toISOString();
-
-    // 2. Profil utilisateur dans la table profiles
-    const adminToken = await this.ensureAdminAuth();
-    const headers: Record<string, string> = {
-      apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-      Authorization: adminToken ? `Bearer ${adminToken}` : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-      'Content-Type': 'application/json',
-      Prefer: 'resolution=merge-duplicates',
-    };
-
-    if (authUserId && authUserId !== 'cfb7edbf-9c6b-4181-afae-2da48ad8a90d') {
-      try {
-        await fetch('https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/profiles', {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            id: authUserId,
-            full_name: params.fullName.trim(),
-            phone: params.phone.trim(),
-            role: 'customer',
-            email: deterministicEmail,
-            updated_at: nowIso,
-          }),
-        });
-      } catch {}
+    // Si la confirmation d'email est activée, la session doit tout de même
+    // pouvoir être ouverte pour respecter la politique RLS propriétaire.
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData.session?.access_token) {
+      const { data: signData, error: signErr } = await supabase.auth.signInWithPassword({
+        email: deterministicEmail,
+        password: params.password,
+      });
+      if (signErr || !signData?.user?.id) {
+        return {
+          success: false,
+          error: "Votre compte a bien été créé, mais sa session doit être confirmée avant de continuer.",
+        };
+      }
+      authUser = signData.user;
     }
 
-    // 3. Établissement dans la table businesses
+    const authUserId = authUser.id;
+    const newBizId = generateUUID();
+    const nowIso = new Date().toISOString();
     const cleanUrl = cleanMapsUrl(params.googleMapsUrl);
-    const authTag = encodeAuth(params.password);
-    const syncedMapsUrl = cleanUrl ? `${cleanUrl}#${authTag}` : authTag;
 
+    // 2. Créer l'établissement. RLS impose owner_id = auth.uid() et le statut
+    // initial « pending » ; un client ne peut donc pas s'auto-approuver.
     const bizPayload = {
       id: newBizId,
       owner_id: authUserId,
@@ -1421,67 +1267,29 @@ class StoreService {
       contact_name: params.fullName.trim(),
       phone: params.phone.trim(),
       email: deterministicEmail,
-      google_maps_url: syncedMapsUrl,
+      google_maps_url: cleanUrl || null,
       username: cleanUsername,
-      approval_status: 'approved',
+      approval_status: 'pending',
       updated_at: nowIso,
     };
 
-    let businessSaved = false;
-    try {
-      const res = await fetch('https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/businesses', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(bizPayload),
-      });
-      businessSaved = res.ok;
-      if (!res.ok) {
-        console.warn('Supabase DB business direct REST insert status:', res.status, await res.text());
-      }
-    } catch (e) {
-      console.warn('Supabase DB business direct REST insert error:', e);
-    }
+    const { data: createdBusiness, error: businessError } = await supabase
+      .from('businesses')
+      .insert(bizPayload)
+      .select('*')
+      .single();
 
-    // Anti-compte-fantôme : si l'établissement n'est pas enregistré dans le cloud,
-    // aucune session locale n'est ouverte — l'inscription échoue proprement avec un message clair.
-    if (!businessSaved) {
+    if (businessError || !createdBusiness) {
+      console.warn('Supabase DB business insert error:', businessError?.message);
       return {
         success: false,
         error:
-          "Votre établissement n'a pas pu être enregistré sur le serveur. Vérifiez votre connexion internet et réessayez.",
+          "Votre compte Auth existe, mais l'établissement n'a pas pu être enregistré. Vérifiez que les migrations RLS sont appliquées puis réessayez.",
       };
     }
 
-    // 4. Initialisation de la session active
-    this.currentUser = {
-      id: newBizId,
-      fullName: params.fullName.trim(),
-      phone: params.phone.trim(),
-      role: 'customer',
-      createdAt: nowIso,
-      lastSeenAt: nowIso,
-    };
-    this.currentBusiness = {
-      id: newBizId,
-      ownerId: authUserId,
-      businessName: params.businessName.trim(),
-      businessType: params.businessType || 'restaurant',
-      city: params.city.trim() || 'Casablanca',
-      deliveryAddress: params.deliveryAddress.trim() || 'Casablanca',
-      approvalStatus: 'approved',
-      createdAt: nowIso,
-      contactName: params.fullName.trim(),
-      phone: params.phone.trim(),
-      email: deterministicEmail,
-      googleMapsUrl: cleanUrl || undefined,
-      username: cleanUsername,
-      password: params.password,
-      lastSeenAt: nowIso,
-    };
-    setSessionStored(KEY_SESSION_USER, this.currentUser);
-    setSessionStored(KEY_SESSION_BUSINESS, this.currentBusiness);
-    this.touchPresence(this.currentUser.id, this.currentBusiness?.id, this.currentUser.phone);
-    this.notify();
+    // 3. Initialiser la session active avec l'UUID d'authentification réel.
+    await this.syncSessionFromSupabaseUser(authUser, createdBusiness);
     return { success: true };
   }
 
@@ -1555,11 +1363,11 @@ class StoreService {
       if (bizId) {
         try {
           const restRes = await fetch(
-            `https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/businesses?id=eq.${bizId}&select=id,approval_status`,
+            `${supabaseUrl}/rest/v1/businesses?id=eq.${bizId}&select=id,approval_status`,
             {
               headers: {
-                apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-                Authorization: 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+                apikey: supabaseAnonKey,
+                Authorization: `Bearer ${supabaseAnonKey}`,
               },
               cache: 'no-store',
             }
@@ -1829,74 +1637,36 @@ class StoreService {
     }));
   }
 
+  /**
+   * Retourne le jeton de la session Supabase courante.
+   *
+   * Aucun mot de passe administrateur n'est embarqué dans le frontend : les
+   * opérations privilégiées s'appuient sur le rôle `admin` stocké en base et
+   * sur les politiques RLS. Cette méthode est conservée pour compatibilité.
+   */
   public async ensureAdminAuth(): Promise<string | null> {
     const nowSec = Math.floor(Date.now() / 1000);
     if (this.adminTokenCache && this.adminTokenCache.expiresAt > nowSec + 60) {
       return this.adminTokenCache.token;
     }
 
-    if (isSupabaseConfigured && supabase) {
-      try {
-        const { data: sessionData } = await supabase.auth.getSession();
-        if (sessionData?.session?.access_token && (sessionData.session.expires_at || 0) > nowSec + 60) {
-          this.adminTokenCache = {
-            token: sessionData.session.access_token,
-            expiresAt: sessionData.session.expires_at || (nowSec + 3600),
-          };
-          return this.adminTokenCache.token;
-        }
+    if (!supabase) return null;
 
-        const { data: signData, error } = await supabase.auth.signInWithPassword({
-          email: 'admin@pontagricole.ma',
-          password: 'Achrafgt6313',
-        });
-        if (!error && signData?.session?.access_token) {
-          this.adminTokenCache = {
-            token: signData.session.access_token,
-            expiresAt: signData.session.expires_at || (nowSec + 3600),
-          };
-          return this.adminTokenCache.token;
-        }
-      } catch (e) {
-        console.warn('Supabase signInWithPassword error, attempting direct REST auth:', e);
-      }
-    }
-
-    // Direct REST auth fallback
     try {
-      const res = await fetch('https://qovqogxhvugtgvjxxsbc.supabase.co/auth/v1/token?grant_type=password', {
-        method: 'POST',
-        headers: {
-          apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: 'admin@pontagricole.ma',
-          password: 'Achrafgt6313',
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.access_token) {
-          this.adminTokenCache = {
-            token: data.access_token,
-            expiresAt: data.expires_at || (nowSec + (data.expires_in || 3600)),
-          };
-          if (supabase) {
-            try {
-              await supabase.auth.setSession({
-                access_token: data.access_token,
-                refresh_token: data.refresh_token,
-              });
-            } catch {}
-          }
-          return data.access_token;
-        }
+      const { data: sessionData, error } = await supabase.auth.getSession();
+      const session = sessionData?.session;
+      if (!error && session?.access_token && (session.expires_at || 0) > nowSec + 60) {
+        this.adminTokenCache = {
+          token: session.access_token,
+          expiresAt: session.expires_at || nowSec + 3600,
+        };
+        return this.adminTokenCache.token;
       }
     } catch (e) {
-      console.error('Direct admin auth failed:', e);
+      console.warn('Impossible de lire la session Supabase courante:', e);
     }
 
+    this.adminTokenCache = null;
     return null;
   }
 
@@ -2046,10 +1816,10 @@ class StoreService {
 
       // 2. Fallback REST direct ultra-robuste
       try {
-        const res = await fetch('https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/products?select=*&order=created_at.desc', {
+        const res = await fetch(supabaseRestUrl('/rest/v1/products?select=*&order=created_at.desc'), {
           headers: {
-            apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-            Authorization: 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+            apikey: supabaseAnonKey,
+            Authorization: `Bearer ${supabaseAnonKey}`,
           },
           cache: 'no-store',
         });
@@ -2147,17 +1917,25 @@ class StoreService {
       updated_at: now,
     };
 
-    // 1. Mettre à jour le cache local immédiatement (0ms de latence)
+    if (!supabase) {
+      throw new Error('Service Supabase non configuré.');
+    }
+
+    const { error } = await supabase.from('products').upsert(payload);
+    if (error) {
+      throw new Error(error.message || "Impossible d'enregistrer le produit dans la base de données.");
+    }
+
+    // Le cache local n'est mis à jour qu'après validation de la base cloud.
     const products = getStored<Product[]>(KEY_PRODUCTS, INITIAL_PRODUCTS);
     const index = products.findIndex((p) => p.id === product.id);
     if (index >= 0) {
-      products[index] = product;
+      products[index] = { ...product, updatedAt: now };
     } else {
-      products.unshift(product);
+      products.unshift({ ...product, updatedAt: now });
     }
     setStored(KEY_PRODUCTS, products);
 
-    // 2. Diffuser immédiatement aux autres onglets et avertir les composants UI
     if (this.broadcastChannel) {
       try {
         this.broadcastChannel.postMessage({
@@ -2169,7 +1947,6 @@ class StoreService {
     }
     this.notify();
 
-    // 3. Synchroniser sur le serveur dev local / WiFi
     try {
       fetch('/api/sync/products', {
         method: 'POST',
@@ -2177,40 +1954,6 @@ class StoreService {
         body: JSON.stringify(product),
       }).catch(() => {});
     } catch {}
-
-    // 4. Sauvegarder dans Supabase en arrière-plan avec délai d'attente sécurisé
-    if (isSupabaseConfigured && supabase) {
-      (async () => {
-        try {
-          let saved = false;
-          const adminToken = await this.ensureAdminAuth();
-
-          try {
-            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000));
-            const upsertPromise = supabase.from('products').upsert(payload);
-            const res: any = await Promise.race([upsertPromise, timeoutPromise]);
-            if (res && !res.error) saved = true;
-          } catch {}
-
-          if (!saved && adminToken) {
-            try {
-              await fetch('https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/products', {
-                method: 'POST',
-                headers: {
-                  apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-                  Authorization: `Bearer ${adminToken}`,
-                  'Content-Type': 'application/json',
-                  Prefer: 'resolution=merge-duplicates,return=representation',
-                },
-                body: JSON.stringify(payload),
-              });
-            } catch {}
-          }
-        } catch (e) {
-          console.warn('Background Supabase product upsert warning:', e);
-        }
-      })();
-    }
   }
 
   public async updateProductPrice(productId: string, newPrice: number, isAvailable?: boolean): Promise<void> {
@@ -2277,10 +2020,10 @@ class StoreService {
 
           if (!updated && adminToken) {
             try {
-              await fetch(`https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/products?id=eq.${productId}`, {
+              await fetch(`${supabaseUrl}/rest/v1/products?id=eq.${productId}`, {
                 method: 'PATCH',
                 headers: {
-                  apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+                  apikey: supabaseAnonKey,
                   Authorization: `Bearer ${adminToken}`,
                   'Content-Type': 'application/json',
                 },
@@ -2360,10 +2103,10 @@ class StoreService {
 
                 if (!updated && adminToken) {
                   try {
-                    await fetch(`https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/products?id=eq.${u.id}`, {
+                    await fetch(`${supabaseUrl}/rest/v1/products?id=eq.${u.id}`, {
                       method: 'PATCH',
                       headers: {
-                        apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+                        apikey: supabaseAnonKey,
                         Authorization: `Bearer ${adminToken}`,
                         'Content-Type': 'application/json',
                       },
@@ -2423,10 +2166,10 @@ class StoreService {
 
           if (!deleted && adminToken) {
             try {
-              await fetch(`https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/products?id=eq.${productId}`, {
+              await fetch(`${supabaseUrl}/rest/v1/products?id=eq.${productId}`, {
                 method: 'DELETE',
                 headers: {
-                  apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+                  apikey: supabaseAnonKey,
                   Authorization: `Bearer ${adminToken}`,
                 },
               });
@@ -2566,14 +2309,14 @@ class StoreService {
       try {
         const adminToken = await this.ensureAdminAuth();
         const headers: Record<string, string> = {
-          apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-          Authorization: adminToken ? `Bearer ${adminToken}` : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+          apikey: supabaseAnonKey,
+          Authorization: adminToken ? `Bearer ${adminToken}` : `Bearer ${supabaseAnonKey}`,
         };
 
         let data: any[] | null = null;
         try {
           const restOrdersRes = await fetch(
-            'https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/orders?select=*,order_items(*)&order=created_at.desc',
+            supabaseRestUrl('/rest/v1/orders?select=*,order_items(*)&order=created_at.desc'),
             { headers, cache: 'no-store' }
           );
           if (restOrdersRes.ok) {
@@ -2794,8 +2537,11 @@ class StoreService {
     const newOrderId = generateUUID();
     const isAdminUser = this.currentUser?.role === 'admin';
 
-    // Déterminer le customer_id pour Supabase (clé étrangère profiles.id)
-    let orderCustomerId = 'cfb7edbf-9c6b-4181-afae-2da48ad8a90d';
+    // customer_id doit être l'UUID du profil réellement authentifié (ou le
+    // propriétaire de l'établissement ciblé pour une commande admin).
+    const { data: authSessionData } = await supabase.auth.getSession();
+    const authenticatedUserId = authSessionData.session?.user?.id || '';
+    let orderCustomerId = authenticatedUserId;
     let targetBiz: Business | undefined;
 
     if (isAdminUser && params.targetBusinessId) {
@@ -2812,8 +2558,13 @@ class StoreService {
       } catch {}
     } else if (this.currentBusiness?.ownerId && isUUID(this.currentBusiness.ownerId)) {
       orderCustomerId = this.currentBusiness.ownerId;
-    } else if (this.currentUser?.id && isUUID(this.currentUser.id)) {
-      orderCustomerId = this.currentUser.id;
+    }
+
+    if (!isUUID(orderCustomerId)) {
+      return {
+        success: false,
+        error: "Votre session d'authentification est invalide. Reconnectez-vous avant de commander.",
+      };
     }
 
     const orderBusinessId = params.targetBusinessId
@@ -2878,103 +2629,53 @@ class StoreService {
       updatedAt: new Date().toISOString(),
     };
 
-    // Store in Supabase if configured
-    if (isSupabaseConfigured && supabase) {
-      try {
-        const adminToken = await this.ensureAdminAuth();
-        // Toujours utiliser l'UUID admin 'cfb7edbf-9c6b-4181-afae-2da48ad8a90d' pour l'écriture Supabase
-        // car la politique RLS Supabase requiert customer_id = auth.uid() du jeton adminToken
-        const supabaseOrderCustomerId = 'cfb7edbf-9c6b-4181-afae-2da48ad8a90d';
+    // Enregistrement atomique de la commande et de ses lignes via RPC.
+    if (!supabase) {
+      return { success: false, error: 'Service Supabase indisponible.' };
+    }
 
-        const orderPayload = {
-          id: newOrderId,
-          order_number: newOrder.orderNumber,
-          customer_id: supabaseOrderCustomerId,
-          business_id: orderBusinessId || null,
-          status: newOrder.status,
-          delivery_address: newOrder.deliveryAddress,
-          delivery_city: newOrder.deliveryCity,
-          requested_delivery_date: newOrder.requestedDeliveryDate,
-          subtotal: newOrder.subtotal,
-          delivery_fee: newOrder.deliveryFee,
-          total: newOrder.total,
-          customer_notes: encodedCustomerNotes || null,
-        };
+    const orderPayload = {
+      id: newOrderId,
+      order_number: newOrder.orderNumber,
+      customer_id: orderCustomerId,
+      business_id: orderBusinessId || null,
+      status: newOrder.status,
+      delivery_address: newOrder.deliveryAddress,
+      delivery_city: newOrder.deliveryCity,
+      requested_delivery_date: newOrder.requestedDeliveryDate,
+      subtotal: newOrder.subtotal,
+      delivery_fee: newOrder.deliveryFee,
+      total: newOrder.total,
+      customer_notes: encodedCustomerNotes || null,
+    };
 
-        const headers: Record<string, string> = {
-          'Content-Type': 'application/json',
-          apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-          Authorization: adminToken ? `Bearer ${adminToken}` : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-          Prefer: 'return=representation',
-        };
+    const itemsPayload = orderItems.map((item) => {
+      const quantity = Math.max(0.001, Number(item.quantity) || 1);
+      const unitPrice = Number(item.unitPriceSnapshot) || 0;
+      return {
+        id: isUUID(item.id) ? item.id : generateUUID(),
+        order_id: newOrderId,
+        product_id: item.productId,
+        product_name_snapshot: item.productNameSnapshot,
+        unit_snapshot: item.unitSnapshot || 'kg',
+        unit_price_snapshot: unitPrice,
+        quantity,
+        line_total: Number((quantity * unitPrice).toFixed(2)),
+      };
+    });
 
-        let savedOrderId = newOrderId;
-        try {
-          const restRes = await fetch('https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/orders', {
-            method: 'POST',
-            headers,
-            body: JSON.stringify(orderPayload),
-          });
-          if (restRes.ok) {
-            const restData = await restRes.json();
-            if (Array.isArray(restData) && restData[0]?.id) {
-              savedOrderId = restData[0].id;
-            }
-          }
-        } catch {}
+    const { data: savedOrderId, error: orderSaveError } = await supabase.rpc('place_order', {
+      p_order: orderPayload,
+      p_items: itemsPayload,
+    });
 
-        // Récupérer les IDs de produits valides pour éviter les violations de clé étrangère
-        let validProductIds = new Set<string>();
-        try {
-          const prodRes = await fetch('https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/products?select=id', {
-            headers: {
-              apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-              Authorization: adminToken ? `Bearer ${adminToken}` : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-            },
-          });
-          if (prodRes.ok) {
-            const dbProds = await prodRes.json();
-            if (Array.isArray(dbProds)) {
-              dbProds.forEach((p: any) => validProductIds.add(p.id));
-            }
-          }
-        } catch {}
-        const fallbackProductId = validProductIds.values().next().value || 'prod-1794160767833';
-
-        const itemsPayload = orderItems.map((item) => {
-          const rawQty = Number(item.quantity) || 1;
-          const intQty = Math.max(1, Math.round(rawQty));
-          const unitPrice = Number(item.unitPriceSnapshot) || 0;
-          const lineTotal = Number(item.lineTotal) || Number((rawQty * unitPrice).toFixed(2));
-          const nameSnapshot = rawQty !== intQty ? `${item.productNameSnapshot} (${rawQty} ${item.unitSnapshot || 'kg'})` : item.productNameSnapshot;
-
-          return {
-            id: isUUID(item.id) ? item.id : generateUUID(),
-            order_id: savedOrderId,
-            product_id: validProductIds.has(item.productId) ? item.productId : fallbackProductId,
-            product_name_snapshot: nameSnapshot,
-            unit_snapshot: item.unitSnapshot || 'kg',
-            unit_price_snapshot: unitPrice,
-            quantity: intQty,
-            line_total: lineTotal,
-          };
-        });
-
-        try {
-          const itemsRes = await fetch('https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/order_items', {
-            method: 'POST',
-            headers,
-            body: JSON.stringify(itemsPayload),
-          });
-          if (!itemsRes.ok) {
-            console.warn('Erreur insertion order_items:', itemsRes.status, await itemsRes.text());
-          }
-        } catch (e) {
-          console.warn('Erreur fetch order_items:', e);
-        }
-      } catch (err) {
-        console.error('Order save error', err);
-      }
+    if (orderSaveError || !savedOrderId) {
+      console.warn('Order save error:', orderSaveError?.message);
+      return {
+        success: false,
+        error:
+          "La commande n'a pas été enregistrée. Aucune donnée n'a été perdue : votre panier est conservé.",
+      };
     }
 
     // Synchroniser immédiatement avec le serveur local dev / réseau
@@ -3017,6 +2718,12 @@ class StoreService {
   public async createManualOrder(
     params: CreateManualOrderParams
   ): Promise<{ success: boolean; order?: Order; error?: string }> {
+    if (this.currentUser?.role !== 'admin') {
+      return { success: false, error: "Action réservée exclusivement à l'administrateur." };
+    }
+    if (!supabase) {
+      return { success: false, error: 'Service Supabase indisponible.' };
+    }
     if (!params.items || params.items.length === 0) {
       return { success: false, error: 'Veuillez ajouter au moins un produit à la commande.' };
     }
@@ -3049,8 +2756,10 @@ class StoreService {
     const deliveryFee = Number(params.deliveryFee) || 0;
     const total = Number((subtotal + deliveryFee).toFixed(2));
 
-    // Déterminer le customer_id pour Supabase (clé étrangère profiles.id)
-    let targetCustomerId = 'cfb7edbf-9c6b-4181-afae-2da48ad8a90d';
+    // customer_id doit référencer un profil réel. Pour une commande au nom
+    // d'un client, on utilise son owner_id ; sinon l'UUID de l'admin.
+    const { data: authSessionData } = await supabase.auth.getSession();
+    let targetCustomerId = authSessionData.session?.user?.id || '';
     if (params.businessId) {
       try {
         const bizList = await this.getBusinesses();
@@ -3059,6 +2768,9 @@ class StoreService {
           targetCustomerId = targetBiz.ownerId;
         }
       } catch {}
+    }
+    if (!isUUID(targetCustomerId)) {
+      return { success: false, error: "Session administrateur invalide." };
     }
 
     const orderStatus: OrderStatus = params.status || 'confirmed';
@@ -3098,98 +2810,47 @@ class StoreService {
       items: orderItems,
     });
 
-    // 1. Sauvegarde dans Supabase
-    if (isSupabaseConfigured && supabase) {
-      try {
-        const adminToken = await this.ensureAdminAuth();
-        const orderPayload = {
-          id: newOrderId,
-          order_number: newOrder.orderNumber,
-          customer_id: 'cfb7edbf-9c6b-4181-afae-2da48ad8a90d',
-          business_id: params.businessId || null,
-          status: orderStatus,
-          delivery_address: deliveryAddress,
-          delivery_city: deliveryCity,
-          requested_delivery_date: reqDate,
-          subtotal,
-          delivery_fee: deliveryFee,
-          total,
-          customer_notes: encodedManualNotes || null,
-        };
+    // 1. Sauvegarde atomique dans Supabase
+    const orderPayload = {
+      id: newOrderId,
+      order_number: newOrder.orderNumber,
+      customer_id: targetCustomerId,
+      business_id: params.businessId || null,
+      status: orderStatus,
+      delivery_address: deliveryAddress,
+      delivery_city: deliveryCity,
+      requested_delivery_date: reqDate,
+      subtotal,
+      delivery_fee: deliveryFee,
+      total,
+      customer_notes: encodedManualNotes || null,
+    };
 
-        const headers: Record<string, string> = {
-          'Content-Type': 'application/json',
-          apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-          Authorization: adminToken ? `Bearer ${adminToken}` : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-          Prefer: 'return=representation',
-        };
+    const itemsPayload = orderItems.map((item) => {
+      const quantity = Math.max(0.001, Number(item.quantity) || 1);
+      const unitPrice = Number(item.unitPriceSnapshot) || 0;
+      return {
+        id: isUUID(item.id) ? item.id : generateUUID(),
+        order_id: newOrderId,
+        product_id: item.productId,
+        product_name_snapshot: item.productNameSnapshot,
+        unit_snapshot: item.unitSnapshot || 'kg',
+        unit_price_snapshot: unitPrice,
+        quantity,
+        line_total: Number((quantity * unitPrice).toFixed(2)),
+      };
+    });
 
-        let savedOrderId = newOrderId;
-        try {
-          const restRes = await fetch('https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/orders', {
-            method: 'POST',
-            headers,
-            body: JSON.stringify(orderPayload),
-          });
-          if (restRes.ok) {
-            const restData = await restRes.json();
-            if (Array.isArray(restData) && restData[0]?.id) {
-              savedOrderId = restData[0].id;
-            }
-          }
-        } catch {}
-
-        let validProductIds = new Set<string>();
-        try {
-          const prodRes = await fetch('https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/products?select=id', {
-            headers: {
-              apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-              Authorization: adminToken ? `Bearer ${adminToken}` : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-            },
-          });
-          if (prodRes.ok) {
-            const dbProds = await prodRes.json();
-            if (Array.isArray(dbProds)) {
-              dbProds.forEach((p: any) => validProductIds.add(p.id));
-            }
-          }
-        } catch {}
-        const fallbackProductId = validProductIds.values().next().value || 'prod-1794160767833';
-
-        const itemsPayload = orderItems.map((item) => {
-          const rawQty = Number(item.quantity) || 1;
-          const intQty = Math.max(1, Math.round(rawQty));
-          const unitPrice = Number(item.unitPriceSnapshot) || 0;
-          const lineTotal = Number(item.lineTotal) || Number((rawQty * unitPrice).toFixed(2));
-          const nameSnapshot = rawQty !== intQty ? `${item.productNameSnapshot} (${rawQty} ${item.unitSnapshot || 'kg'})` : item.productNameSnapshot;
-
-          return {
-            id: isUUID(item.id) ? item.id : generateUUID(),
-            order_id: savedOrderId,
-            product_id: validProductIds.has(item.productId) ? item.productId : fallbackProductId,
-            product_name_snapshot: nameSnapshot,
-            unit_snapshot: item.unitSnapshot || 'kg',
-            unit_price_snapshot: unitPrice,
-            quantity: intQty,
-            line_total: lineTotal,
-          };
-        });
-
-        try {
-          const itemsRes = await fetch('https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/order_items', {
-            method: 'POST',
-            headers,
-            body: JSON.stringify(itemsPayload),
-          });
-          if (!itemsRes.ok) {
-            console.warn('Erreur insertion order_items manuelle:', itemsRes.status, await itemsRes.text());
-          }
-        } catch (e) {
-          console.warn('Erreur fetch order_items manuelle:', e);
-        }
-      } catch (err) {
-        console.error('Erreur enregistrement commande manuelle Supabase:', err);
-      }
+    const { data: savedOrderId, error: orderSaveError } = await supabase.rpc('place_order', {
+      p_order: orderPayload,
+      p_items: itemsPayload,
+    });
+    if (orderSaveError || !savedOrderId) {
+      console.warn('Erreur enregistrement commande manuelle Supabase:', orderSaveError?.message);
+      return {
+        success: false,
+        error: "La commande manuelle n'a pas été enregistrée dans la base de données.",
+      };
     }
 
     // Synchronisation remote dev si présent
@@ -3222,15 +2883,23 @@ class StoreService {
   }
 
   public async updateOrderStatus(orderId: string, status: OrderStatus, reason?: string): Promise<void> {
-    if (isSupabaseConfigured && supabase) {
-      await supabase
-        .from('orders')
-        .update({
-          status,
-          rejection_reason: reason || null,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', orderId);
+    if (this.currentUser?.role !== 'admin') {
+      throw new Error("Action réservée exclusivement à l'administrateur.");
+    }
+    if (!supabase) {
+      throw new Error('Service Supabase non configuré.');
+    }
+
+    const { error } = await supabase
+      .from('orders')
+      .update({
+        status,
+        rejection_reason: reason || null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', orderId);
+    if (error) {
+      throw new Error(error.message || 'Impossible de modifier le statut de la commande.');
     }
 
     const orders = getStored<Order[]>(KEY_ORDERS, []);
@@ -3258,6 +2927,9 @@ class StoreService {
   }
 
   public async updateOrder(updatedOrder: Order): Promise<void> {
+    if (this.currentUser?.role !== 'admin') {
+      throw new Error("Action réservée exclusivement à l'administrateur.");
+    }
     if (isSupabaseConfigured && supabase) {
       try {
         const adminToken = await this.ensureAdminAuth();
@@ -3278,11 +2950,11 @@ class StoreService {
 
         if (ordErr && adminToken) {
           try {
-            await fetch(`https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/orders?id=eq.${updatedOrder.id}`, {
+            await fetch(`${supabaseUrl}/rest/v1/orders?id=eq.${updatedOrder.id}`, {
               method: 'PATCH',
               headers: {
                 'Content-Type': 'application/json',
-                apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+                apikey: supabaseAnonKey,
                 Authorization: `Bearer ${adminToken}`,
               },
               body: JSON.stringify(orderPayload),
@@ -3299,10 +2971,10 @@ class StoreService {
 
           if (delErr && adminToken) {
             try {
-              await fetch(`https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/order_items?order_id=eq.${updatedOrder.id}`, {
+              await fetch(`${supabaseUrl}/rest/v1/order_items?order_id=eq.${updatedOrder.id}`, {
                 method: 'DELETE',
                 headers: {
-                  apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+                  apikey: supabaseAnonKey,
                   Authorization: `Bearer ${adminToken}`,
                 },
               });
@@ -3312,7 +2984,7 @@ class StoreService {
           const itemsPayload = updatedOrder.items.map((item) => ({
             id: isUUID(item.id) ? item.id : generateUUID(),
             order_id: updatedOrder.id,
-            product_id: item.productId || generateUUID(),
+            product_id: item.productId || null,
             product_name_snapshot: item.productNameSnapshot,
             unit_snapshot: item.unitSnapshot || 'kg',
             unit_price_snapshot: Number(item.unitPriceSnapshot) || 0,
@@ -3323,11 +2995,11 @@ class StoreService {
           const { error: insErr } = await supabase.from('order_items').insert(itemsPayload);
           if (insErr && adminToken) {
             try {
-              await fetch('https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/order_items', {
+              await fetch(supabaseRestUrl('/rest/v1/order_items'), {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
-                  apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+                  apikey: supabaseAnonKey,
                   Authorization: `Bearer ${adminToken}`,
                 },
                 body: JSON.stringify(itemsPayload),
@@ -3362,30 +3034,23 @@ class StoreService {
   }
 
   public async deleteOrder(orderId: string): Promise<void> {
+    // Un client peut annuler sa propre commande ; l'admin peut tout supprimer.
+    const cachedOrder = getStored<Order[]>(KEY_ORDERS, []).find((o) => o.id === orderId);
+    const isPrivileged =
+      this.currentUser?.role === 'admin' ||
+      (this.currentUser?.id && this.currentUser.id === cachedOrder?.customerId);
+    if (!isPrivileged) {
+      throw new Error('Vous ne pouvez supprimer que vos propres commandes.');
+    }
+
     try {
       fetch(`/api/sync/orders?id=${orderId}`, { method: 'DELETE' }).catch(() => {});
     } catch {}
 
-    if (isSupabaseConfigured && supabase) {
-      try {
-        const adminToken = await this.ensureAdminAuth();
-        const headers: Record<string, string> = {
-          apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-          Authorization: adminToken ? `Bearer ${adminToken}` : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-        };
-        // 1. Supprimer les articles de la commande
-        await fetch(`https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/order_items?order_id=eq.${orderId}`, {
-          method: 'DELETE',
-          headers,
-        });
-        // 2. Supprimer la commande
-        await fetch(`https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/orders?id=eq.${orderId}`, {
-          method: 'DELETE',
-          headers,
-        });
-        await supabase.from('orders').delete().eq('id', orderId);
-      } catch (e) {
-        console.warn('Error deleting order from Supabase', e);
+    if (supabase) {
+      const { error } = await supabase.from('orders').delete().eq('id', orderId);
+      if (error) {
+        throw new Error(error.message || 'Impossible de supprimer la commande.');
       }
     }
     const orders = getStored<Order[]>(KEY_ORDERS, []);
@@ -3413,8 +3078,8 @@ class StoreService {
     try {
       const adminToken = await this.ensureAdminAuth();
       const headers: Record<string, string> = {
-        apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-        Authorization: adminToken ? `Bearer ${adminToken}` : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
+        apikey: supabaseAnonKey,
+        Authorization: adminToken ? `Bearer ${adminToken}` : `Bearer ${supabaseAnonKey}`,
       };
 
       let bizData: any[] | null = null;
@@ -3433,7 +3098,7 @@ class StoreService {
       if (!bizData) {
         try {
           const restRes = await fetch(
-            'https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/businesses?approval_status=neq.rejected&select=*&order=created_at.desc',
+            supabaseRestUrl('/rest/v1/businesses?approval_status=neq.rejected&select=*&order=created_at.desc'),
             { headers, cache: 'no-store' }
           );
           if (restRes.ok) {
@@ -3452,7 +3117,6 @@ class StoreService {
         const cloudList: Business[] = bizData
           .filter((b: any) => b.approval_status !== 'rejected')
           .map((b: any) => {
-            const decodedPass = decodeAuth(b.google_maps_url);
             const bNorm = normalizePhone(b.phone || '');
             const pLastSeen =
               presenceMap[b.id] ||
@@ -3474,7 +3138,7 @@ class StoreService {
               email: b.email || '',
               googleMapsUrl: cleanMapsUrl(b.google_maps_url) || undefined,
               username: b.username || undefined,
-              password: decodedPass || undefined,
+              ice: b.ice || undefined,
               lastSeenAt: pLastSeen || undefined,
             };
           });
@@ -3498,7 +3162,15 @@ class StoreService {
     businessType: BusinessType;
     email?: string;
     approvalStatus?: ApprovalStatus;
+    password?: string;
   }): Promise<Business> {
+    if (this.currentUser?.role !== 'admin') {
+      throw new Error("Action réservée exclusivement à l'administrateur.");
+    }
+    if (!supabase) {
+      throw new Error('Service Supabase non configuré.');
+    }
+
     const nowIso = new Date().toISOString();
     const cleanDigits = (params.phone || '').replace(/[^0-9]/g, '');
     const nameSlug = (params.contactName || params.businessName)
@@ -3508,145 +3180,106 @@ class StoreService {
     const finalEmail =
       params.email?.trim().toLowerCase() ||
       `${cleanDigits || nameSlug || Date.now()}@phone.pontagricole.com`;
-    const defaultPassword = '123456';
-    const authTag = encodeAuth(defaultPassword);
-    const ownerId = this.currentUser?.id && this.currentUser.id.includes('-') && this.currentUser.id.length > 20
-      ? this.currentUser.id
-      : 'c56abe06-f012-4c80-8847-7f2db685a4e9';
+    const defaultPassword = params.password?.trim() || '123456';
 
-    let newBizId = '';
-
-    // 1. Sauvegarde et synchronisation directe Supabase
-    if (isSupabaseConfigured && supabase) {
-      try {
-        const { data: createdBiz, error: insErr } = await supabase
-          .from('businesses')
-          .insert({
-            owner_id: ownerId,
-            business_name: params.businessName.trim(),
-            business_type: params.businessType,
-            city: params.city.trim() || 'Casablanca',
-            delivery_address: params.deliveryAddress.trim() || 'Casablanca',
-            contact_name: params.contactName.trim(),
-            phone: params.phone.trim(),
-            email: finalEmail,
-            google_maps_url: authTag,
-            username: nameSlug,
-            approval_status: params.approvalStatus || 'approved',
-          })
-          .select()
-          .single();
-
-        if (createdBiz?.id) {
-          newBizId = createdBiz.id;
-        } else if (insErr) {
-          console.warn('Manual client Supabase insert warning:', insErr.message);
-        }
-      } catch (e) {
-        console.warn('Manual client Supabase sync warning:', e);
-      }
-
-      // Fallback REST direct si nécessaire
-      if (!newBizId) {
-        try {
-          const restRes = await fetch('https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/businesses', {
-            method: 'POST',
-            headers: {
-              apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-              Authorization: 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-              'Content-Type': 'application/json',
-              Prefer: 'return=representation',
-            },
-            body: JSON.stringify({
-              owner_id: ownerId,
-              business_name: params.businessName.trim(),
-              business_type: params.businessType,
-              city: params.city.trim() || 'Casablanca',
-              delivery_address: params.deliveryAddress.trim() || 'Casablanca',
-              contact_name: params.contactName.trim(),
-              phone: params.phone.trim(),
-              email: finalEmail,
-              google_maps_url: authTag,
-              username: nameSlug,
-              approval_status: params.approvalStatus || 'approved',
-            }),
-          });
-          if (restRes.ok) {
-            const rows = await restRes.json();
-            if (Array.isArray(rows) && rows[0]?.id) {
-              newBizId = rows[0].id;
-            }
-          }
-        } catch {}
-      }
+    // Un client manuel doit quand même posséder un vrai compte Supabase Auth.
+    // Un client éphémère est utilisé pour ne jamais remplacer la session admin.
+    const ephemeralClient = createEphemeralSupabaseClient();
+    if (!ephemeralClient) {
+      throw new Error('Service Supabase non configuré.');
     }
 
-    if (!newBizId) {
-      newBizId = `biz-${Date.now()}`;
+    const { data: authData, error: authError } = await ephemeralClient.auth.signUp({
+      email: finalEmail,
+      password: defaultPassword,
+      options: {
+        data: {
+          full_name: params.contactName.trim(),
+          phone: params.phone.trim(),
+          username: nameSlug,
+          role: 'customer',
+        },
+      },
+    });
+
+    if (authError || !authData?.user?.id) {
+      throw new Error(
+        authError?.message || "Impossible de créer le compte d'authentification du client."
+      );
+    }
+
+    const ownerId = authData.user.id;
+    const { data: createdBiz, error: insertError } = await supabase
+      .from('businesses')
+      .insert({
+        owner_id: ownerId,
+        business_name: params.businessName.trim(),
+        business_type: params.businessType,
+        city: params.city.trim() || 'Casablanca',
+        delivery_address: params.deliveryAddress.trim() || 'Casablanca',
+        contact_name: params.contactName.trim(),
+        phone: params.phone.trim(),
+        email: finalEmail,
+        google_maps_url: null,
+        username: nameSlug,
+        approval_status: params.approvalStatus || 'approved',
+        updated_at: nowIso,
+      })
+      .select('*')
+      .single();
+
+    if (insertError || !createdBiz) {
+      throw new Error(
+        insertError?.message || "Le compte Auth a été créé, mais l'établissement n'a pas pu être enregistré."
+      );
     }
 
     const newBiz: Business = {
-      id: newBizId,
+      id: createdBiz.id,
       ownerId,
       businessName: params.businessName.trim(),
       businessType: params.businessType,
       city: params.city.trim() || 'Casablanca',
       deliveryAddress: params.deliveryAddress.trim() || 'Casablanca',
       approvalStatus: params.approvalStatus || 'approved',
-      createdAt: nowIso,
+      createdAt: createdBiz.created_at || nowIso,
       contactName: params.contactName.trim(),
       phone: params.phone.trim(),
       email: finalEmail,
       username: nameSlug,
-      password: defaultPassword,
       lastSeenAt: nowIso,
     };
 
-    // 2. Sauvegarder dans le cache local
     const all = getStored<Business[]>(KEY_BUSINESSES, []);
     all.unshift(newBiz);
     setStored(KEY_BUSINESSES, all);
-
-    // 4. Synchroniser sur le réseau local / dev
     this.syncBusinessToRemote(newBiz);
-
-    this.touchPresence(ownerId, newBizId, newBiz.phone);
+    this.touchPresence(ownerId, newBiz.id, newBiz.phone);
     this.notify();
     return newBiz;
   }
 
   public async updateBusinessApproval(businessId: string, status: ApprovalStatus): Promise<void> {
-    try {
-      fetch('/api/sync/clients', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: businessId, approvalStatus: status }),
-      }).catch(() => {});
-    } catch {}
-
-    const adminToken = await this.ensureAdminAuth();
-    if (isSupabaseConfigured && supabase) {
-      try {
-        await supabase.from('businesses').update({ approval_status: status }).eq('id', businessId);
-      } catch {}
-      try {
-        await fetch(`https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/businesses?id=eq.${businessId}`, {
-          method: 'PATCH',
-          headers: {
-            apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-            Authorization: adminToken ? `Bearer ${adminToken}` : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ approval_status: status }),
-        });
-      } catch {}
+    if (this.currentUser?.role !== 'admin') {
+      throw new Error("Action réservée exclusivement à l'administrateur.");
     }
+    if (!supabase) {
+      throw new Error('Service Supabase non configuré.');
+    }
+
+    const { error } = await supabase
+      .from('businesses')
+      .update({ approval_status: status, updated_at: new Date().toISOString() })
+      .eq('id', businessId);
+    if (error) {
+      throw new Error(error.message || "Impossible de modifier le statut du client.");
+    }
+
     const businesses = getStored<Business[]>(KEY_BUSINESSES, []);
     const b = businesses.find((biz) => biz.id === businessId);
     if (b) {
       b.approvalStatus = status;
       setStored(KEY_BUSINESSES, businesses);
-      // If current business was updated, sync it
       if (this.currentBusiness && this.currentBusiness.id === businessId) {
         this.currentBusiness.approvalStatus = status;
         setSessionStored(KEY_SESSION_BUSINESS, this.currentBusiness);
@@ -3656,43 +3289,26 @@ class StoreService {
   }
 
   public async deleteBusiness(businessId: string): Promise<void> {
-    // 1. Marquer comme rejeté et supprimer dans Supabase avec le jeton Administrateur (garantie d'expulsion sur tous les téléphones)
-    const adminToken = await this.ensureAdminAuth();
-    const headers: Record<string, string> = {
-      apikey: 'sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-      Authorization: adminToken ? `Bearer ${adminToken}` : 'Bearer sb_publishable_8DpZnDhY6w5hXFcdnA8vYw_uPPhefuH',
-      'Content-Type': 'application/json',
-    };
-
-    if (isSupabaseConfigured && supabase) {
-      try {
-        await supabase.from('businesses').update({ approval_status: 'rejected' }).eq('id', businessId);
-      } catch (e) {
-        console.warn('Error marking business as rejected in Supabase', e);
-      }
-      try {
-        await supabase.from('businesses').delete().eq('id', businessId);
-      } catch (e) {
-        console.warn('Error deleting business from Supabase', e);
-      }
+    if (this.currentUser?.role !== 'admin') {
+      throw new Error("Action réservée exclusivement à l'administrateur.");
+    }
+    if (!supabase) {
+      throw new Error('Service Supabase non configuré.');
     }
 
-    try {
-      await fetch(`https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/businesses?id=eq.${businessId}`, {
-        method: 'PATCH',
-        headers,
-        body: JSON.stringify({ approval_status: 'rejected' }),
-      });
-    } catch {}
+    const { error } = await supabase
+      .from('businesses')
+      .update({ approval_status: 'rejected', updated_at: new Date().toISOString() })
+      .eq('id', businessId);
+    if (error) {
+      throw new Error(error.message || "Impossible de désactiver le client.");
+    }
 
-    try {
-      await fetch(`https://qovqogxhvugtgvjxxsbc.supabase.co/rest/v1/businesses?id=eq.${businessId}`, {
-        method: 'DELETE',
-        headers,
-      });
-    } catch {}
+    const { error: deleteError } = await supabase.from('businesses').delete().eq('id', businessId);
+    if (deleteError) {
+      throw new Error(deleteError.message || "Impossible de supprimer le client.");
+    }
 
-    // Diffuser aux autres onglets
     if (this.broadcastChannel) {
       try {
         this.broadcastChannel.postMessage({
@@ -3704,79 +3320,76 @@ class StoreService {
       } catch {}
     }
 
-    // Si la session actuelle correspond au client supprimé, déconnexion immédiate
     if (this.currentBusiness?.id === businessId || this.currentUser?.id === businessId) {
       await this.forceLogoutDeletedClient(businessId);
       return;
     }
 
+    const businesses = getStored<Business[]>(KEY_BUSINESSES, []);
+    setStored(
+      KEY_BUSINESSES,
+      businesses.filter((business) => business.id !== businessId)
+    );
     this.notify();
   }
 
-  public getClientPassword(biz: Business): string {
-    if (!biz) return '';
-    if (biz.password) return biz.password;
-    if (biz.googleMapsUrl) {
-      const decoded = decodeAuth(biz.googleMapsUrl);
-      if (decoded) return decoded;
-    }
-    const creds = getStored<Record<string, string>>(KEY_USER_CREDS, {});
-    const norm = normalizePhone(biz.phone || '');
-    const digits = (biz.phone || '').replace(/[^0-9]/g, '');
-    const user = (biz.username || '').toLowerCase().trim();
-    const email = (biz.email || '').toLowerCase().trim();
-    return (
-      (user && creds[user]) ||
-      (norm && creds[norm]) ||
-      (digits && creds[digits]) ||
-      (email && creds[email]) ||
-      (biz.ownerId && creds[biz.ownerId]) ||
-      ''
-    );
+  /**
+   * Les mots de passe ne sont plus stockés en clair ni dans localStorage.
+   * Cette méthode est conservée pour l'interface d'administration, qui doit
+   * toujours saisir un nouveau mot de passe lors d'une réinitialisation.
+   */
+  public getClientPassword(_biz: Business): string {
+    return '';
   }
 
   public async adminResetClientPassword(
     businessId: string,
     newPassword: string
   ): Promise<{ success: boolean; error?: string }> {
+    if (this.currentUser?.role !== 'admin') {
+      return { success: false, error: "Action réservée exclusivement à l'administrateur." };
+    }
     const cleanPass = newPassword.trim();
-    if (!cleanPass || cleanPass.length < 4) {
-      return { success: false, error: 'Le mot de passe doit comporter au moins 4 caractères.' };
+    if (!cleanPass || cleanPass.length < 6) {
+      return { success: false, error: 'Le mot de passe doit comporter au moins 6 caractères.' };
+    }
+    if (!supabase) {
+      return { success: false, error: 'Service Supabase non configuré.' };
     }
 
-    const businesses = getStored<Business[]>(KEY_BUSINESSES, []);
-    const b = businesses.find((biz) => biz.id === businessId);
-    if (!b) {
-      return { success: false, error: 'Établissement client introuvable.' };
-    }
+    let ownerId = '';
+    const localBusiness = getStored<Business[]>(KEY_BUSINESSES, []).find(
+      (biz) => biz.id === businessId
+    );
+    if (localBusiness?.ownerId) ownerId = localBusiness.ownerId;
 
-    b.password = cleanPass;
-    setStored(KEY_BUSINESSES, businesses);
-
-    // Synchronisation mot de passe dans Supabase (multi-appareils garanti)
-    if (isSupabaseConfigured && supabase) {
-      try {
-        const cleanUrl = cleanMapsUrl(b.googleMapsUrl);
-        const authTag = encodeAuth(cleanPass);
-        const syncedMapsUrl = cleanUrl ? `${cleanUrl}#${authTag}` : authTag;
-        await supabase.from('businesses').update({ google_maps_url: syncedMapsUrl }).eq('id', businessId);
-      } catch (e) {
-        console.warn('Failed to sync new password to Supabase:', e);
+    if (!ownerId) {
+      const { data, error } = await supabase
+        .from('businesses')
+        .select('owner_id')
+        .eq('id', businessId)
+        .maybeSingle();
+      if (error) {
+        return { success: false, error: error.message || 'Établissement client introuvable.' };
       }
+      ownerId = data?.owner_id || '';
     }
 
-    // Sync via dev sync server
-    try {
-      if (typeof fetch !== 'undefined') {
-        await fetch('/api/sync/clients', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(b),
-        });
-      }
-    } catch {}
+    if (!isUUID(ownerId)) {
+      return {
+        success: false,
+        error: "Ce client ne possède pas de compte Supabase Auth valide.",
+      };
+    }
 
-    // Diffuser aux autres onglets
+    const { error } = await supabase.rpc('admin_reset_user_password', {
+      target_user_id: ownerId,
+      new_password: cleanPass,
+    });
+    if (error) {
+      return { success: false, error: error.message || 'Impossible de réinitialiser le mot de passe.' };
+    }
+
     if (this.broadcastChannel) {
       try {
         this.broadcastChannel.postMessage({
@@ -3818,28 +3431,33 @@ class StoreService {
   }
 
   public async saveDeliveryZone(zone: DeliveryZone): Promise<void> {
+    if (this.currentUser?.role !== 'admin') {
+      throw new Error("Action réservée exclusivement à l'administrateur.");
+    }
+    if (!supabase) {
+      throw new Error('Service Supabase non configuré.');
+    }
+
+    const { error } = await supabase.from('delivery_zones').upsert({
+      id: zone.id,
+      city: zone.city,
+      zone_name: zone.zoneName,
+      delivery_fee: zone.deliveryFee,
+      minimum_order_amount: zone.minimumOrderAmount,
+      is_active: zone.isActive,
+      estimated_hours: zone.estimatedHours,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) {
+      throw new Error(error.message || "Impossible d'enregistrer la zone de livraison.");
+    }
+
     const zones = getStored<DeliveryZone[]>(KEY_ZONES, INITIAL_DELIVERY_ZONES);
     const idx = zones.findIndex((z) => z.id === zone.id);
     if (idx >= 0) zones[idx] = zone;
     else zones.push(zone);
     setStored(KEY_ZONES, zones);
     this.notify();
-
-    if (isSupabaseConfigured && supabase) {
-      (async () => {
-        try {
-          await supabase.from('delivery_zones').upsert({
-            id: zone.id,
-            city: zone.city,
-            zone_name: zone.zoneName,
-            delivery_fee: zone.deliveryFee,
-            minimum_order_amount: zone.minimumOrderAmount,
-            is_active: zone.isActive,
-            estimated_hours: zone.estimatedHours,
-          });
-        } catch {}
-      })();
-    }
   }
 
   public async getCompanySettings(): Promise<CompanySettings> {
@@ -3884,38 +3502,41 @@ class StoreService {
   }
 
   public async saveCompanySettings(settings: CompanySettings): Promise<void> {
-    // Sauvegarde locale immédiate
+    if (this.currentUser?.role !== 'admin') {
+      throw new Error("Action réservée exclusivement à l'administrateur.");
+    }
+    if (!supabase) {
+      throw new Error('Service Supabase non configuré.');
+    }
+
+    const { error } = await supabase.from('company_settings').upsert({
+      id: 1,
+      company_name: settings.companyName,
+      tagline: settings.tagline,
+      phone: settings.phone,
+      whatsapp: settings.whatsapp,
+      email: settings.email,
+      address: settings.address,
+      city: settings.city,
+      ice: settings.ice,
+      rc: settings.rc,
+      if_code: settings.ifCode,
+      patente: settings.patente,
+      cnss: settings.cnss,
+      capital: settings.capital,
+      rib: settings.rib,
+      min_order_default: settings.minOrderDefault,
+      free_delivery_threshold: settings.freeDeliveryThreshold,
+      delivery_days: settings.deliveryDays,
+      order_cutoff_time: settings.orderCutoffTime,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) {
+      throw new Error(error.message || "Impossible d'enregistrer les paramètres de l'entreprise.");
+    }
+
     setStored(KEY_SETTINGS, settings);
     this.notify();
-
-    if (isSupabaseConfigured && supabase) {
-      (async () => {
-        try {
-          await supabase.from('company_settings').upsert({
-            id: 1,
-            company_name: settings.companyName,
-            tagline: settings.tagline,
-            phone: settings.phone,
-            whatsapp: settings.whatsapp,
-            email: settings.email,
-            address: settings.address,
-            city: settings.city,
-            ice: settings.ice,
-            rc: settings.rc,
-            if_code: settings.ifCode,
-            patente: settings.patente,
-            cnss: settings.cnss,
-            capital: settings.capital,
-            rib: settings.rib,
-            min_order_default: settings.minOrderDefault,
-            free_delivery_threshold: settings.freeDeliveryThreshold,
-            order_cutoff_time: settings.orderCutoffTime,
-          });
-        } catch (err) {
-          console.warn('Error upserting company settings to Supabase', err);
-        }
-      })();
-    }
   }
 }
 
